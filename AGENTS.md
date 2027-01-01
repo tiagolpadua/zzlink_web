@@ -108,13 +108,13 @@ Unit tests must cover at least 75% of the lines of the code. `npm run verify` me
 ## Limits
 
 - **Without asking:** commit in the task's branch, and integrate finished work as described in "Worktrees and integration".
-- **Only when the user asks:** push, open a pull request or deploy.
+- **Only when the user asks:** push, open a pull request, merge into `main` or deploy.
 - **Ask first, even if the task seems to require it:**
   - running migrations, or deleting or changing data, outside the local development environment;
   - creating or changing credentials or `.env` files;
   - adding a dependency or service that is not in the approved plan;
   - any action with an effect outside this machine, such as sending messages, using paid resources or changing cloud settings.
-- **Never:** commit secrets, or show them in logs and replies.
+- **Never:** commit directly to `main`, commit secrets, or show them in logs and replies.
 
 ## Commits
 
@@ -132,7 +132,7 @@ Choose by risk, not only by size. When in doubt, use the full track.
 
 For a bug in any track, start with `superpowers:systematic-debugging`. If the Superpowers skills are not available, tell the user before continuing.
 
-The sections "Plans and specs", "Worktrees and integration" and "Production" take precedence over the defaults of the skills.
+The sections "Plans and specs", "Worktrees and integration" and "Integration with `main`" take precedence over the defaults of the skills.
 
 ## Plans and specs
 
@@ -156,13 +156,13 @@ Work in the light and full tracks happens in its own git worktree, never in the 
 
 The integration choice is already made: do not show the menu of `superpowers:finishing-a-development-branch`, do not run `git pull`, do not open a pull request and do not push. Several tasks share `dev`, and pushing after each one would waste CI credits.
 
-## Production
+## Integration with `main`
 
-`main` is what runs in production. It only changes through a pull request from `dev`, and only when the user asks for a deployment.
+`main` is what runs in production. It only changes through a pull request from `dev`, and only when the user asks for a deployment. Merging the pull request triggers the deployment.
 
 1. Run `npm run verify` on `dev`.
 2. Raise the version with `npm version <patch|minor|major> --no-git-tag-version`, move "Não lançado" in `CHANGELOG.md` to that version, and commit.
-3. Push `dev`, never the local `main`, and open the pull request: `gh pr create --base main --head dev`
+3. Push `dev`, never the local `main`, and open the pull request: `gh pr create --base main --head dev`, with `--title` and `--body` describing what will be deployed. Without them, the command fails when an agent runs it.
 4. Wait for CI to pass, and check the preview that Cloudflare builds. Cloudflare publishes `main` without waiting for CI, so never merge while it is failing. Leave the merge to the user, unless they ask for it. Use a merge commit, not squash or rebase, so that the two branches do not diverge.
 5. After the merge, bring `main` back: run `git fetch origin` and `git merge origin/main` on `dev`.
 
@@ -172,5 +172,5 @@ While the pull request is open, push to `dev` only to fix it, because each push 
 
 This project follows the practices of the `agentic-workflow` repository. When a rule in this file differs from them on purpose, it is listed here.
 
-- Version: `7c75127`
+- Version: 2.0.0
 - Deviations: none
