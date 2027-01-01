@@ -8,7 +8,7 @@
 
 **Tech Stack:** Vite 8, TypeScript 6, Alpine.js 3, `qrcode` 1.5, Vitest 4, `@playwright/test` 1.66.
 
-**Spec:** [2027-01-01-comportamento-e-qr-design.md](../specs/2027-01-01-comportamento-e-qr-design.md)
+**Spec:** [2027-01-01-comportamento-e-qr-design.md](../../specs/archived/2027-01-01-comportamento-e-qr-design.md)
 
 ## Global Constraints
 

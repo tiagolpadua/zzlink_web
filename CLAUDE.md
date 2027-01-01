@@ -71,3 +71,7 @@ Flat config in `eslint.config.ts`. Uses `typescript-eslint` strict + stylistic, 
 ### Testing scope
 
 Only pure modules (`phone.ts`, `toast.ts`) have unit tests. `main.ts` and `qr.ts` are excluded from coverage because they depend on DOM/CDN globals and the Alpine proxy, which require a browser environment.
+
+## Plans and specs
+
+Plans live in `docs/superpowers/plans/` and their specs in `docs/superpowers/specs/`. When a plan is completely implemented, move both the plan and its spec to the `archived/` folder inside each of those directories.

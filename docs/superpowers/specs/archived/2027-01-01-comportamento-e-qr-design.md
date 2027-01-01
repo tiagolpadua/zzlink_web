@@ -1,6 +1,6 @@
 # Entrega 1: comportamento e QR
 
-Data: 2027-01-01. Base: commit `a1f3145`. Origem: [REVIEW.md](../../../REVIEW.md).
+Data: 2027-01-01. Base: commit `a1f3145`. Origem: [REVIEW.md](../../../../REVIEW.md).
 Status: aprovado em 2027-01-01. As regras marcadas com † foram acrescentadas ao escrever o plano; as marcadas com ‡, após a revisão da branch.
 
 ## Intenção
