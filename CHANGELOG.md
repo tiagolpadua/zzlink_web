@@ -7,6 +7,14 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.1.1] — 2027-01-01
+
+### Alterado
+
+- Instruções para agentes (`AGENTS.md`) atualizadas para o `agentic-workflow` 2.0.0, sem mudanças no site.
+
+---
+
 ## [1.1.0] — 2027-01-01
 
 ### Adicionado
