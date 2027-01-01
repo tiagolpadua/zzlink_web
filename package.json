@@ -55,9 +55,11 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@types/alpinejs": "^3.17.0",
+    "@types/alpinejs__focus": "^3.13.4",
     "@types/node": "^26.0.0",
     "@types/qrcode": "^1.5.6",
-    "@vitest/coverage-v8": "^4.1.9",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.5.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-unicorn": "^68.0.0",
@@ -68,11 +70,11 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.61.1",
     "vite": "^8.0.16",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@alpinejs/focus": "^3.15.12",
-    "alpinejs": "^3.15.12",
+    "@alpinejs/focus": "^3.17.6",
+    "alpinejs": "^3.17.6",
     "qrcode": "^1.5.4"
   }
 }
