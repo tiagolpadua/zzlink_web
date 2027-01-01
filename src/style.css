@@ -316,6 +316,7 @@ textarea { resize: none; }
 .zz-btn-primary:hover        { filter: brightness(1.05); }
 .zz-btn-primary:hover::after { opacity: 1.3; }
 .zz-btn-primary:active       { transform: translateY(1px); }
+.zz-btn-primary:disabled     { opacity: .55; cursor: not-allowed; }
 
 /* ── Result box ──────────────────────────────────────────────────────────── */
 .zz-result {
@@ -587,6 +588,8 @@ textarea { resize: none; }
   display: inline-flex;
   margin-bottom: 16px;
 }
+
+.zz-qr-error { color: #D02B2B; font-size: 13.5px; font-weight: 500; text-align: center; margin-bottom: 16px; }
 
 .zz-qr-number {
   font-size: 13.5px;

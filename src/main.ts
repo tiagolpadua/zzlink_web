@@ -40,6 +40,8 @@ interface ZZLinkState {
   error: string
   copied: boolean
   showQr: boolean
+  qrReady: boolean
+  qrError: boolean
   toast: string
   toastType: ToastType
   history: HistoryItem[]
@@ -66,7 +68,6 @@ interface ZZLinkState {
 
 interface ZZLinkData extends ZZLinkState {
   $watch(prop: string, callback: (value: unknown) => void): void
-  $nextTick(callback: () => void): void
 }
 
 declare global {
@@ -103,6 +104,7 @@ const PENDING_ERRORS = {
 
 window.zzlink = function (): ZZLinkState {
   let toastCtrl: ReturnType<typeof createToastController> | null = null
+  let qrRequest = 0
 
   return {
     version: __APP_VERSION__,
@@ -117,6 +119,8 @@ window.zzlink = function (): ZZLinkState {
     error: '',
     copied: false,
     showQr: false,
+    qrReady: false,
+    qrError: false,
     toast: '',
     toastType: 'success',
     history: [],
@@ -144,14 +148,28 @@ window.zzlink = function (): ZZLinkState {
         this.result = null
       })
 
-      this.$watch('showQr', (isActive) => {
-        if (isActive) {
-          this.$nextTick(() => {
-            renderQr('qr-container', this.result?.link ?? '')
-          })
-        } else {
-          clearQr('qr-container')
+      const drawQr = async (isCurrent: () => boolean): Promise<void> => {
+        try {
+          await renderQr('qr-container', this.result?.link ?? '', isCurrent)
+          if (isCurrent()) this.qrReady = true
+        } catch {
+          if (isCurrent()) this.qrError = true
         }
+      }
+
+      this.$watch('showQr', (isActive) => {
+        // Each opening or closing invalidates a QR code that is still loading
+        const request = ++qrRequest
+        const isCurrent = (): boolean => request === qrRequest
+        this.qrReady = false
+        this.qrError = false
+
+        if (!isActive) {
+          clearQr('qr-container')
+          return
+        }
+
+        void drawQr(isCurrent)
       })
 
       document.addEventListener('keydown', (e: KeyboardEvent) => {

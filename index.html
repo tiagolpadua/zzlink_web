@@ -22,7 +22,6 @@
         rel="stylesheet"
       />
     </noscript>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js" defer></script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -459,7 +458,10 @@
             </button>
           </div>
           <div class="zz-modal-body">
-            <div class="zz-qr-frame">
+            <p x-show="qrError" class="zz-qr-error" role="alert">
+              Não foi possível gerar o QR Code.
+            </p>
+            <div x-show="!qrError" class="zz-qr-frame">
               <canvas
                 id="qr-container"
                 width="240"
@@ -468,7 +470,12 @@
               ></canvas>
             </div>
             <div class="zz-qr-number" x-text="result?.display"></div>
-            <button type="button" class="zz-btn-primary" @click="downloadQrCode()">
+            <button
+              type="button"
+              class="zz-btn-primary"
+              @click="downloadQrCode()"
+              :disabled="!qrReady"
+            >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
                 <path
                   d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"

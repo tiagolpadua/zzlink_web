@@ -13,6 +13,19 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 - Links de outros países não recebem mais o prefixo `55` do Brasil.
 - Números colados com o código do país (ex.: `+55 11 91234-5678`) não são mais truncados nem geram link para outro número.
+- O país muda sozinho quando o número digitado ou colado começa com `+` ou `00`. Código de país fora da lista ou número longo demais mostra um erro em vez de gerar um link errado.
+- O zero antes do DDD (ex.: `011 91234-5678`) é descartado em vez de cortar o último dígito.
+- Editar ou remover a mensagem descarta o link gerado antes.
+- Esc não tira mais o foco do campo quando não há nada aberto.
+- A lista de países fecha ao clicar em qualquer outro ponto da página.
+- Modal, lista e avisos não piscam mais durante o carregamento.
+- Copiar um link do histórico não marca mais o resultado como "Copiado!".
+- O modal avisa quando não é possível gerar o QR Code.
+
+### Alterado
+
+- QR Code gerado com `qrcode` (npm), carregado só ao abrir o modal, no lugar do QRious (CDN).
+- Testes de navegador com Playwright, executados também no CI.
 
 ---
 

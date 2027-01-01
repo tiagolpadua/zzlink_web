@@ -1,23 +1,19 @@
-// QRious is loaded from CDN — no npm package exists.
-declare const QRious: new (options: {
-  element: HTMLCanvasElement
-  value: string
-  size: number
-  level: string
-  foreground: string
-  background: string
-}) => void
-
-export function renderQr(containerId: string, text: string): void {
+// Draws `text` on the canvas, loading the QR library on first use.
+// Rejects when the library does not load or the text does not fit in a QR code.
+// Draws nothing if `isCurrent()` is false by the time the library is ready.
+export async function renderQr(
+  containerId: string,
+  text: string,
+  isCurrent: () => boolean,
+): Promise<void> {
+  const { default: QRCode } = await import('qrcode')
   const element = document.querySelector<HTMLCanvasElement>(`#${containerId}`)
-  if (!element) return
-  new QRious({
-    element,
-    value: text,
-    size: 240,
-    level: 'M',
-    foreground: '#0F1E18',
-    background: '#ffffff',
+  if (!element || !isCurrent()) return
+  await QRCode.toCanvas(element, text, {
+    width: 240,
+    margin: 0,
+    errorCorrectionLevel: 'M',
+    color: { dark: '#0F1E18', light: '#ffffff' },
   })
 }
 
