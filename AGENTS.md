@@ -6,7 +6,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ZZLink is a WhatsApp link generator — a web port of the ZapLink Flutter app. The user types or pastes a phone number (Brazil by default, eight countries available) and the app produces a `https://wa.me/<number>` link with copy, share, QR code, and direct-open actions.
 
-**Stack:** Vite + TypeScript (no framework), Alpine.js (its CSP build) for reactivity, `qrcode` for QR generation. Everything, fonts included, comes from npm and is served by the site itself.
+**Stack:** Vite + TypeScript (no framework), Alpine.js (its CSP build) for reactivity, `qrcode` for QR generation. Everything, fonts included, comes from npm and is served by the site itself, except the analytics script that Cloudflare adds when it publishes.
 
 ## Commands
 
@@ -59,7 +59,7 @@ The CSP build (`@alpinejs/csp`) parses the expressions in `index.html` by itself
 
 ### Security policy
 
-`public/_headers` holds the Content-Security-Policy that Cloudflare sends. It only allows files from the site: no inline scripts or `style=""`, no `data:` URLs, no other domains. `vite.config.ts` reads the same file, so `npm run preview` and the browser tests run under the published policy. `npm run dev` does not.
+`public/_headers` holds the Content-Security-Policy that Cloudflare sends. It only allows files from the site and the two domains of Cloudflare Web Analytics, whose script Cloudflare adds when it publishes: no inline scripts or `style=""`, no `data:` URLs, no other domains. `vite.config.ts` reads the same file, so `npm run preview` and the browser tests run under the published policy. `npm run dev` does not.
 
 ### Accessibility
 

@@ -29,7 +29,7 @@ Gerador de links para o WhatsApp. Digite um número de telefone e obtenha um lin
 | Formatação | Prettier |
 | Git hooks | Husky + lint-staged |
 
-Alpine.js, `qrcode` e as fontes vêm do npm e entram no build: o site não carrega nada de outros domínios. O `qrcode` é baixado só quando o modal de QR Code abre.
+Alpine.js, `qrcode` e as fontes vêm do npm e entram no build: o site não carrega nada de outros domínios, exceto o script de medição que o Cloudflare insere ao publicar. O `qrcode` é baixado só quando o modal de QR Code abre.
 
 ## Desenvolvimento
 
@@ -109,7 +109,8 @@ A leitura dos números fica em `phone.ts` (funções puras, com testes unitário
 O site é hospedado no [Cloudflare Pages](https://developers.cloudflare.com/pages/), no projeto `zapzaplink`, com deploy automático via GitHub:
 
 - **Produção:** todo push na `main` publica em https://zapzaplink.pages.dev
-- **Preview:** cada Pull Request gera uma URL única, `https://<hash>.zapzaplink.pages.dev`
+- **Desenvolvimento:** todo push na `dev` publica em https://dev.zapzaplink.pages.dev, para conferir antes de ir para produção
+- **Preview:** cada um desses deploys também tem uma URL única, `https://<hash>.zapzaplink.pages.dev`
 
 O Cloudflare publica a `main` sem esperar o CI. Por isso, a `main` só muda por um Pull Request vindo de `dev`, aberto quando for hora de publicar, e o merge só deve ser feito com o CI verde. O trabalho do dia a dia é integrado em `dev`, sem Pull Request.
 
@@ -173,15 +174,29 @@ O Vite gera nomes de arquivo com hash, o que permite cache agressivo. Os headers
 
 ### Segurança
 
-O mesmo `public/_headers` traz a Content-Security-Policy, que só aceita arquivos do próprio site. O `npm run preview` e os testes de navegador usam a mesma política.
+O mesmo `public/_headers` traz a Content-Security-Policy, que só aceita arquivos do próprio site e a medição do Cloudflare. O `npm run preview` e os testes de navegador usam a mesma política.
 
-O **Web Analytics** do Cloudflare insere um script de outro domínio, que essa política bloqueia. Para usá-lo, acrescente `https://static.cloudflareinsights.com` a `script-src` e `https://cloudflareinsights.com` a `connect-src`.
+### Medição de visitas
+
+O **Web Analytics** do Cloudflare mostra visitas, origem, páginas, países, navegadores e desempenho. Ele não registra query strings nem ações como copiar um link, e o endereço da página nunca contém o telefone ou a mensagem.
+
+O script não está no repositório: o Cloudflare o insere ao publicar. Para ligar:
+
+1. No dashboard, abra [**Workers & Pages**](https://dash.cloudflare.com/?to=/:account/workers-and-pages) e selecione o projeto `zapzaplink`.
+2. Na aba **Metrics**, em **Web Analytics**, clique em **Enable**.
+3. Publique de novo: o script só entra na publicação seguinte.
+
+Os dados aparecem em [**Web Analytics**](https://dash.cloudflare.com/?to=/:account/web-analytics), no dashboard. Só a produção é medida: em `dev` o script também é inserido, mas o Cloudflare recusa o envio, e o console do navegador mostra um erro de CORS em `/cdn-cgi/rum`. Isso é esperado.
+
+A política de segurança já libera `https://static.cloudflareinsights.com` (script) e `https://cloudflareinsights.com` (envio).
 
 ### Referências
 
 - [Deploy de projetos Vite no Cloudflare Pages](https://developers.cloudflare.com/pages/framework-guides/deploy-a-vite3-project/)
 - [Domínios personalizados](https://developers.cloudflare.com/pages/configuration/custom-domains/)
 - [Arquivo `_headers`](https://developers.cloudflare.com/pages/configuration/headers/)
+- [Web Analytics no Cloudflare Pages](https://developers.cloudflare.com/pages/how-to/web-analytics/)
+- [Perguntas frequentes do Web Analytics](https://developers.cloudflare.com/web-analytics/faq/)
 
 ## Licença
 
