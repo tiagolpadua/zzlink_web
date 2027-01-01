@@ -186,7 +186,7 @@ O script não está no repositório: o Cloudflare o insere ao publicar. Para lig
 2. Na aba **Metrics**, em **Web Analytics**, clique em **Enable**.
 3. Publique de novo: o script só entra na publicação seguinte.
 
-Os dados aparecem em [**Web Analytics**](https://dash.cloudflare.com/?to=/:account/web-analytics), no dashboard.
+Os dados aparecem em [**Web Analytics**](https://dash.cloudflare.com/?to=/:account/web-analytics), no dashboard. Só a produção é medida: em `dev` o script também é inserido, mas o Cloudflare recusa o envio, e o console do navegador mostra um erro de CORS em `/cdn-cgi/rum`. Isso é esperado.
 
 A política de segurança já libera `https://static.cloudflareinsights.com` (script) e `https://cloudflareinsights.com` (envio).
 

@@ -123,8 +123,8 @@ Depois, integrar em `dev` como o `AGENTS.md` descreve, sem o passo de arquivar: 
 
 Depende do dono do site: ligar no painel e pedir a publicação. Não fazer push nem mudar o painel sem esse pedido.
 
-- [ ] **Passo 1:** o dono liga o Web Analytics no painel (caminho no README) e autoriza o push de `dev`.
-- [ ] **Passo 2:** abrir https://dev.zapzaplink.pages.dev e anotar se o script foi inserido. A documentação não diz se endereços que não são de produção são medidos.
+- [x] **Passo 1:** o dono liga o Web Analytics no painel (caminho no README) e autoriza o push de `dev`.
+- [x] **Passo 2:** abrir https://dev.zapzaplink.pages.dev e anotar se o script foi inserido. Resultado: foi inserido e carrega, sem cookies, mas o Cloudflare responde 404 ao envio. Com o endereço de produção, o mesmo envio recebe 204. Só a produção é medida.
 - [ ] **Passo 3:** publicar em produção por "Integration with `main`" do `AGENTS.md`, quando o dono pedir.
 - [ ] **Passo 4:** em https://zapzaplink.pages.dev, confirmar no navegador: o script carrega, o envio a `/cdn-cgi/rum` recebe resposta 2xx, o console não mostra bloqueios, `document.cookie` está vazio e o painel registra a visita.
 - [ ] **Passo 5:** se o envio for para o próprio site, e não para `cloudflareinsights.com`, retirar esse domínio de `connect-src`, dos dois testes e do README, e rodar `npm run verify`.
