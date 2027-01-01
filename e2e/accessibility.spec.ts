@@ -4,6 +4,7 @@ import { test, expect, type Locator, type Page } from './test'
 
 const phone = (page: Page): Locator => page.getByLabel('Número de telefone')
 const country = (page: Page): Locator => page.locator('.zz-country-btn')
+const option = (page: Page, name: string): Locator => page.getByRole('option', { name })
 const generate = (page: Page): Promise<void> =>
   page.getByRole('button', { name: 'Gerar link' }).click()
 
@@ -121,4 +122,59 @@ test('reduced motion turns animations off', async ({ page }) => {
   expect(await animation()).toBe('zzPulse')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   expect(await animation()).toBe('none')
+})
+
+test.describe('country list with the keyboard', () => {
+  test.beforeEach(async ({ page }) => {
+    await country(page).focus()
+    await page.keyboard.press('Enter')
+    await expect(option(page, 'Brasil')).toBeFocused()
+  })
+
+  test('arrows, Home and End move through the countries', async ({ page }) => {
+    const steps = [
+      ['ArrowUp', 'Brasil'],
+      ['ArrowDown', 'Estados Unidos'],
+      ['End', 'Reino Unido'],
+      ['ArrowDown', 'Reino Unido'],
+      ['ArrowUp', 'Colômbia'],
+      ['Home', 'Brasil'],
+    ]
+    for (const [key, name] of steps) {
+      await page.keyboard.press(key)
+      await expect(option(page, name)).toBeFocused()
+    }
+  })
+
+  for (const key of ['Enter', 'Space']) {
+    test(`${key} chooses a country`, async ({ page }) => {
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press(key)
+      await expect(page.getByRole('listbox')).toBeHidden()
+      await expect(country(page)).toHaveAccessibleName('País: Estados Unidos, +1')
+      await expect(country(page)).toBeFocused()
+    })
+  }
+
+  test('Escape closes the list and keeps the country', async ({ page }) => {
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('listbox')).toBeHidden()
+    await expect(country(page)).toHaveAccessibleName('País: Brasil, +55')
+    await expect(country(page)).toBeFocused()
+  })
+
+  test('Tab closes the list and goes on to the phone', async ({ page }) => {
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('listbox')).toBeHidden()
+    await expect(phone(page)).toBeFocused()
+  })
+
+  test('clicking the phone closes the list and keeps the focus there', async ({ page }) => {
+    await phone(page).click()
+    await expect(page.getByRole('listbox')).toBeHidden()
+    await page.waitForTimeout(100) // a late refocus would steal it
+    await expect(phone(page)).toBeFocused()
+  })
 })

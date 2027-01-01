@@ -292,8 +292,13 @@ textarea {
   text-align: left;
   transition: background 0.1s;
 }
-.zz-dropdown-item:hover {
+.zz-dropdown-item:hover,
+.zz-dropdown-item:focus-visible {
   background: #f2f6f1;
+}
+.zz-dropdown-item:focus-visible {
+  outline: 2px solid #0e875c;
+  outline-offset: -2px;
 }
 .zz-dropdown-item[aria-selected='true'] {
   background: #eaf7ef;

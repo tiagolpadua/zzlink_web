@@ -61,6 +61,8 @@ interface ZZLinkState {
   resolvePending(): void
   toggleCountry(): void
   selectCountry(idx: number): void
+  closeCountries(shouldRefocus: boolean): void
+  onCountryKey(event: KeyboardEvent): void
   toggleMessage(): void
   generate(): void
   clearInput(): void
@@ -77,6 +79,7 @@ interface ZZLinkState {
 
 interface ZZLinkData extends ZZLinkState {
   $watch(prop: string, callback: (value: unknown) => void): void
+  $nextTick(callback: () => void): Promise<void>
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -103,6 +106,10 @@ const PENDING_ERRORS = {
   tooLong: 'Número longo demais. Confira o número.',
   invalid: 'Número inválido. Confira o número.',
 }
+
+const countryOptions = (): HTMLElement[] => [
+  ...document.querySelectorAll<HTMLElement>('.zz-dropdown-item'),
+]
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -181,7 +188,7 @@ Alpine.data('zzlink', (): ZZLinkState => {
           return
         }
 
-        this.countryOpen = false
+        this.closeCountries(true)
         this.showQr = false
       })
     },
@@ -254,11 +261,47 @@ Alpine.data('zzlink', (): ZZLinkState => {
 
     toggleCountry(this: ZZLinkData): void {
       this.countryOpen = !this.countryOpen
+      if (!this.countryOpen) return
+      // Alpine shows the list in a timer, and only a visible option takes the focus
+      void this.$nextTick(() =>
+        setTimeout(() => {
+          countryOptions()[this.countryIdx]?.focus()
+        }),
+      )
+    },
+
+    closeCountries(this: ZZLinkData, shouldRefocus: boolean): void {
+      if (!this.countryOpen) return
+      this.countryOpen = false
+      if (shouldRefocus) document.querySelector<HTMLElement>('#country-trigger')?.focus()
+    },
+
+    // Enter and Space need nothing here: the options are buttons
+    onCountryKey(this: ZZLinkData, event: KeyboardEvent): void {
+      if (event.key === 'Tab') {
+        // From the button, the browser itself moves on to the next field
+        this.closeCountries(true)
+        return
+      }
+
+      const options = countryOptions()
+      const current = options.indexOf(event.target as HTMLElement)
+      const last = options.length - 1
+      const targets: Partial<Record<string, number>> = {
+        ArrowUp: Math.max(current - 1, 0),
+        ArrowDown: Math.min(current + 1, last),
+        Home: 0,
+        End: last,
+      }
+      const target = targets[event.key]
+      if (target === undefined) return
+      event.preventDefault()
+      options[target].focus()
     },
 
     selectCountry(this: ZZLinkData, idx: number): void {
       this.countryIdx = idx
-      this.countryOpen = false
+      this.closeCountries(true)
       this.rawPhone = ''
       this.pendingText = ''
       this.result = null

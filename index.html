@@ -55,10 +55,12 @@
           <!-- Input row -->
           <div class="zz-input-row">
             <!-- Country picker -->
-            <div class="zz-country-wrap" @click.outside="countryOpen = false">
+            <div class="zz-country-wrap" @click.outside="closeCountries(false)">
               <button
                 type="button"
+                id="country-trigger"
                 class="zz-country-btn"
+                :aria-label="'País: ' + selectedCountry().name + ', +' + selectedCountry().dial"
                 @click="toggleCountry()"
                 :aria-expanded="countryOpen"
                 aria-haspopup="listbox"
@@ -78,7 +80,7 @@
               <div
                 x-cloak
                 x-show="countryOpen"
-                x-transition
+                @keydown="onCountryKey($event)"
                 class="zz-dropdown"
                 role="listbox"
                 aria-label="País"
@@ -87,6 +89,7 @@
                   <button
                     type="button"
                     class="zz-dropdown-item"
+                    tabindex="-1"
                     @click="selectCountry(i)"
                     role="option"
                     :aria-selected="i === countryIdx"
