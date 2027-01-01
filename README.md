@@ -180,13 +180,23 @@ O mesmo `public/_headers` traz a Content-Security-Policy, que só aceita arquivo
 
 O **Web Analytics** do Cloudflare mostra visitas, origem, páginas, países, navegadores e desempenho. Ele não registra query strings nem ações como copiar um link, e o endereço da página nunca contém o telefone ou a mensagem.
 
-O script não está no repositório: o Cloudflare o insere ao publicar. Para ligar, acesse **Workers & Pages** → `zapzaplink` → **Metrics** → **Web Analytics** → **Enable** e publique de novo. A política de segurança já libera `https://static.cloudflareinsights.com` (script) e `https://cloudflareinsights.com` (envio).
+O script não está no repositório: o Cloudflare o insere ao publicar. Para ligar:
+
+1. No dashboard, abra [**Workers & Pages**](https://dash.cloudflare.com/?to=/:account/workers-and-pages) e selecione o projeto `zapzaplink`.
+2. Na aba **Metrics**, em **Web Analytics**, clique em **Enable**.
+3. Publique de novo: o script só entra na publicação seguinte.
+
+Os dados aparecem em [**Web Analytics**](https://dash.cloudflare.com/?to=/:account/web-analytics), no dashboard.
+
+A política de segurança já libera `https://static.cloudflareinsights.com` (script) e `https://cloudflareinsights.com` (envio).
 
 ### Referências
 
 - [Deploy de projetos Vite no Cloudflare Pages](https://developers.cloudflare.com/pages/framework-guides/deploy-a-vite3-project/)
 - [Domínios personalizados](https://developers.cloudflare.com/pages/configuration/custom-domains/)
 - [Arquivo `_headers`](https://developers.cloudflare.com/pages/configuration/headers/)
+- [Web Analytics no Cloudflare Pages](https://developers.cloudflare.com/pages/how-to/web-analytics/)
+- [Perguntas frequentes do Web Analytics](https://developers.cloudflare.com/web-analytics/faq/)
 
 ## Licença
 
