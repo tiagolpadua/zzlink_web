@@ -124,6 +124,33 @@ for (const width of [320, 360]) {
       .evaluate((input) => input.scrollWidth - input.clientWidth)
     expect(hidden).toBe(0)
   })
+
+  test(`the paste button is easy to touch and clear of the example at ${String(width)}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 640 })
+    await page.goto('/')
+    const pasteButton = page.getByRole('button', { name: 'Colar número' })
+    await expect(pasteButton).toBeVisible()
+    const reached = await pasteButton.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const x = box.left + box.width / 2
+      const y = box.top + box.height / 2
+      return [
+        [-21, 0],
+        [21, 0],
+        [0, -21],
+        [0, 21],
+      ].map(([dx, dy]) => document.elementFromPoint(x + dx, y + dy)?.closest('button') === element)
+    })
+    expect(reached).toEqual([true, true, true, true])
+    const hidden = await page.getByLabel('Número de telefone').evaluate((element) => {
+      const input = element as HTMLInputElement
+      input.value = input.placeholder
+      return input.scrollWidth - input.clientWidth
+    })
+    expect(hidden).toBe(0)
+  })
 }
 
 test('the phone stays beside the country at 360px', async ({ page }) => {

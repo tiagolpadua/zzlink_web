@@ -12,6 +12,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Adicionado
 
 - No computador, o cursor já começa no campo do telefone.
+- Botão para colar o número, dentro do campo vazio.
 
 ---
 

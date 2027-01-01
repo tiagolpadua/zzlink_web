@@ -334,7 +334,8 @@ textarea {
   box-shadow: 0 0 0 4px rgba(208, 43, 43, 0.1) !important;
 }
 
-.zz-clear-btn {
+.zz-clear-btn,
+.zz-paste-btn {
   position: absolute;
   right: 8px;
   top: 50%;
@@ -356,6 +357,24 @@ textarea {
 .zz-clear-btn:hover {
   background: #e6e9e4;
   color: #3c4b43;
+}
+.zz-paste-btn {
+  /* 44px is enough for a finger: the drawing is the 28px box inside, as big as the clear button */
+  right: 0;
+  width: 44px;
+  height: 44px;
+  background: none;
+  color: #0b6b4a;
+}
+.zz-paste-btn svg {
+  box-sizing: content-box;
+  padding: 6px;
+  background: #eaf7ef;
+  border-radius: 8px;
+  transition: background 0.1s;
+}
+.zz-paste-btn:hover svg {
+  background: #d9efe2;
 }
 
 /* ── Error ───────────────────────────────────────────────────────────────── */
@@ -904,6 +923,9 @@ textarea {
   }
   .zz-clear-btn {
     right: 5px;
+  }
+  .zz-paste-btn {
+    right: -3px;
   }
   .zz-history-display {
     white-space: normal;

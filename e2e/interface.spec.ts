@@ -97,6 +97,7 @@ test.describe('before Alpine starts', () => {
     for (const selector of [
       '.zz-modal-overlay',
       '.zz-dropdown',
+      '.zz-paste-btn',
       '.zz-clear-btn',
       '.zz-error',
       '.zz-textarea',

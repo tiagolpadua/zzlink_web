@@ -30,6 +30,7 @@ interface ZZLinkState {
   toast: string
   toastType: ToastType
   history: HistoryItem[]
+  canPaste: boolean
   init(): void
   selectedCountry(): Country
   phonePlaceholder(): string
@@ -37,6 +38,7 @@ interface ZZLinkState {
   onPhoneInput(event: Event): void
   readPhone(text: string): void
   resolvePending(): void
+  pastePhone(): Promise<void>
   toggleCountry(): void
   selectCountry(idx: number): void
   closeCountries(shouldRefocus: boolean): void
@@ -128,9 +130,12 @@ export function createZzlink(): ZZLinkState {
     toast: '',
     toastType: 'success',
     history: [],
+    canPaste: false,
 
     init(this: ZZLinkData): void {
       this.history = loadHistory()
+      // Older browsers cannot read the clipboard, and without HTTPS there is none
+      this.canPaste = 'readText' in ((navigator as Partial<Navigator>).clipboard ?? {})
 
       toastCtrl = createToastController(
         ({ message, type }) => {
@@ -247,6 +252,31 @@ export function createZzlink(): ZZLinkState {
 
     resolvePending(this: ZZLinkData): void {
       if (this.pendingText) this.readPhone(this.pendingText)
+    },
+
+    // Only fills in the number: the user checks it before generating the link
+    async pastePhone(this: ZZLinkData): Promise<void> {
+      let text: string
+      try {
+        text = await navigator.clipboard.readText()
+      } catch {
+        toastCtrl?.show('Não foi possível colar. Cole direto no campo.', 'error')
+        return
+      }
+
+      // Something was typed, or pasted by a second press, while the browser asked for permission
+      if (this.rawPhone || this.pendingText) return
+
+      if (!/\d/.test(text.normalize('NFKC'))) {
+        toastCtrl?.show('Nenhum número para colar.', 'error')
+        return
+      }
+
+      this.readPhone(text)
+      // The paste button is gone. The field would open the keyboard of a phone.
+      void this.$nextTick(() => {
+        document.querySelector<HTMLElement>('#generate')?.focus()
+      })
     },
 
     toggleCountry(this: ZZLinkData): void {

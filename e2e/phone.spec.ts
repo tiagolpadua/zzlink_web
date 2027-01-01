@@ -79,6 +79,30 @@ test('the clear button removes an unknown country code', async ({ page }) => {
   await expect(phone(page)).toHaveValue('')
 })
 
+test('the paste button fills in the number and gives way to the clear button', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const pasteButton = page.getByRole('button', { name: 'Colar número' })
+  const clearButton = page.locator('.zz-clear-btn')
+  // The clipboard is shared with the tests that run at the same time: try again if one wrote to it
+  await expect(async () => {
+    await page.reload()
+    await expect(clearButton).toBeHidden()
+    await page.evaluate(() => navigator.clipboard.writeText('+351 912 345 678'))
+    await pasteButton.click()
+    await expect(phone(page)).toHaveValue('912 345 678', { timeout: 1000 })
+  }).toPass()
+  await expect(country(page)).toContainText('+351')
+  await expect(link(page)).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Gerar link' })).toBeFocused()
+  await expect(pasteButton).toBeHidden()
+  await clearButton.click()
+  await expect(pasteButton).toBeVisible()
+  await expect(clearButton).toBeHidden()
+})
+
 const TOO_LONG = 'Número longo demais. Confira o número.'
 
 async function moveCaret(page: Page, position: number): Promise<void> {
