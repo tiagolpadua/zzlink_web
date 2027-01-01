@@ -38,6 +38,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Modal, lista e avisos não piscam mais durante o carregamento.
 - Copiar um link do histórico não marca mais o resultado como "Copiado!".
 - O modal avisa quando não é possível gerar o QR Code.
+- Um item estragado no histórico salvo é descartado sozinho, sem atrapalhar os demais.
 
 ### Alterado
 
@@ -45,6 +46,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - QR Code gerado com `qrcode` (npm), carregado só ao abrir o modal, no lugar do QRious (CDN).
 - Testes de navegador com Playwright, executados também no CI.
 - Novo `npm run verify`, que roda todas as verificações, usado também pelo CI.
+- Testes unitários cobrem todo o código, com mínimo de 75% das linhas exigido pelo `npm run verify`.
 - Lint e formatação cobrem todo o projeto, não só `src/`.
 - Alpine.js 3.17 e Vitest 4.1.12, que corrige vulnerabilidades em dependências de desenvolvimento.
 - Documentação atualizada e handoff de design movido para `docs/`.

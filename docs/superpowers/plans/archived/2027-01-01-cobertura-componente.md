@@ -1,6 +1,6 @@
 # Cobertura de todo o código: plano de implementação
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Pelo menos 75% das linhas de todo o código cobertas por testes unitários, sem exclusões.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript 6, Vitest 4, `@alpinejs/csp` 3.17. Nenhuma dependência nova.
 
-**Spec:** [2027-01-01-cobertura-componente-design.md](../specs/2027-01-01-cobertura-componente-design.md)
+**Spec:** [2027-01-01-cobertura-componente-design.md](../../specs/archived/2027-01-01-cobertura-componente-design.md)
 
 ## Global Constraints
 
@@ -34,9 +34,9 @@
 - `interface Country`, `COUNTRIES: Country[]`, `placeholderFor(country): string`, `formatNational(country, digits): string`, `minDigits(country): number`
 - `interface HistoryItem`, `HISTORY_MAX = 20`, `loadHistory(): HistoryItem[]`, `saveHistory(items): void`, `addToHistory(items, item): HistoryItem[]`, `relativeTime(ts, now?): string`
 
-- [ ] Testes: exemplo, máscara e mínimo de Brasil (10) e outro país (7); histórico ausente, JSON inválido, não lista, itens estragados no meio de bons, leitura e gravação que falham; link repetido vai para o topo; no máximo 20; cada faixa de data relativa
-- [ ] Confirmar que falham por falta dos módulos
-- [ ] Implementar, confirmar que passam e commitar
+- [x] Testes: exemplo, máscara e mínimo de Brasil (10) e outro país (7); histórico ausente, JSON inválido, não lista, itens estragados no meio de bons, leitura e gravação que falham; link repetido vai para o topo; no máximo 20; cada faixa de data relativa
+- [x] Confirmar que falham por falta dos módulos
+- [x] Implementar, confirmar que passam e commitar
 
 ### Task 2: Componente
 
@@ -44,17 +44,17 @@
 
 **Interfaces — Consumes:** tudo da tarefa 1. **Produces:** `createZzlink(): ZZLinkState`, `interface ZZLinkData`
 
-- [ ] Testes do componente para geração, erros, digitação, países, mensagem, cópia, compartilhamento, QR Code, histórico e limpeza, incluindo os casos de Review Focus
-- [ ] Testes de `qr.ts` com a biblioteca `qrcode` simulada
-- [ ] Confirmar que os do componente falham por falta do módulo
-- [ ] Mover o componente e deixar no `main.ts` só o registro
-- [ ] Remover as exclusões de `main.ts` e `qr.ts` no `vite.config.ts`
-- [ ] `npm run verify` passa, com os 67 testes de navegador sem alteração; commitar
+- [x] Testes do componente para geração, erros, digitação, países, mensagem, cópia, compartilhamento, QR Code, histórico e limpeza, incluindo os casos de Review Focus
+- [x] Testes de `qr.ts` com a biblioteca `qrcode` simulada
+- [x] Confirmar que os do componente falham por falta do módulo
+- [x] Mover o componente e deixar no `main.ts` só o registro
+- [x] Remover as exclusões de `main.ts` e `qr.ts` no `vite.config.ts`
+- [x] `npm run verify` passa, com os 67 testes de navegador sem alteração; commitar
 
 ### Task 3: Documentação
 
 **Files:** Modify `AGENTS.md`, `README.md`, `REVIEW.md`, `CHANGELOG.md`
 
-- [ ] `AGENTS.md`: módulos, escopo dos testes e desvio removido ("Deviations: none")
-- [ ] `README.md`: estrutura; `REVIEW.md`: pendência resolvida; `CHANGELOG.md`: correção do histórico
-- [ ] Arquivar spec e plano, commitar, trazer `dev` e rodar `npm run verify`
+- [x] `AGENTS.md`: módulos, escopo dos testes e desvio removido ("Deviations: none")
+- [x] `README.md`: estrutura; `REVIEW.md`: pendência resolvida; `CHANGELOG.md`: correção do histórico
+- [x] Arquivar spec e plano, commitar, trazer `dev` e rodar `npm run verify`

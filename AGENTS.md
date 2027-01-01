@@ -51,11 +51,11 @@ Git hooks (Husky), which must never be bypassed with `--no-verify`:
 
 Alpine.js and its focus plugin are imported and started in `src/main.ts`. This entry point ([src/main.ts](src/main.ts)) registers a single component with `Alpine.data('zzlink', …)`, which `index.html` references via `x-data="zzlink()"`.
 
-All component state and methods live in the object that function returns. Methods use `this: ZZLinkData` explicit typing to get type safety inside the object literal — this is intentional and why `unicorn/no-this-outside-of-class` is disabled.
+All component state and methods live in the object that `createZzlink` returns, in `src/zzlink.ts`. That file does not import Alpine or the CSS, so the unit tests can create the component on their own. Methods use `this: ZZLinkData` explicit typing to get type safety inside the object literal — this is intentional and why `unicorn/no-this-outside-of-class` is disabled.
 
-The Alpine magic properties `$watch` and `$nextTick` are declared in the `ZZLinkData` interface in `main.ts`. Alpine calls `init()` by itself, so do not add `x-init`.
+The Alpine magic properties `$watch` and `$nextTick` are declared in the `ZZLinkData` interface in `zzlink.ts`. Alpine calls `init()` by itself, so do not add `x-init`.
 
-The CSP build (`@alpinejs/csp`) parses the expressions in `index.html` by itself and supports less syntax: no `?.`, arrow functions, template literals or globals such as `window`. Move anything complex to a method in `main.ts`. `src/alpine-csp.d.ts` gives it Alpine's types.
+The CSP build (`@alpinejs/csp`) parses the expressions in `index.html` by itself and supports less syntax: no `?.`, arrow functions, template literals or globals such as `window`. Move anything complex to a method in `zzlink.ts`. `src/alpine-csp.d.ts` gives it Alpine's types.
 
 ### Security policy
 
@@ -70,9 +70,12 @@ Text needs a contrast of at least 4.5:1, every control needs a name, and everyth
 | File | Purpose |
 |---|---|
 | `src/phone.ts` | Pure functions, testable without DOM. `parsePhoneInput` detects the country code and refuses ambiguous text; it never cuts digits, because a shortened number would lead to someone else. `toWaUrl` expects the full international number. |
+| `src/countries.ts` | The country list and what changes with the country: example, grouping and minimum of digits. |
+| `src/history.ts` | Reads, checks and stores the history in `localStorage`, and describes how long ago a link was made. |
 | `src/toast.ts` | Pure factory `createToastController` — timer management for show/hide. Testable without DOM. |
 | `src/qr.ts` | Draws, clears and downloads the QR code. Imports `qrcode` on demand, in its own chunk. |
-| `src/main.ts` | Alpine component wiring — bridges the pure modules to Alpine reactive state. |
+| `src/zzlink.ts` | The component: bridges the other modules to Alpine reactive state. |
+| `src/main.ts` | Entry point: loads the CSS, registers the component and starts Alpine. Keep logic out of it. |
 | `src/style.css` | Single CSS file, used by `main.ts` and `404.html` (Vite processes it). Colors come from `docs/design_handoff_zzlink/README.md`. |
 | `404.html` | Page that Cloudflare shows for unknown addresses. Static, without Alpine. Use only addresses that start with `/`. |
 | `public/favicon.svg` | The app icon, also shown in the header and in the sharing image. |
@@ -97,10 +100,10 @@ Flat config in `eslint.config.ts`. Uses `typescript-eslint` strict + stylistic a
 
 ### Testing scope
 
-- **Unit (Vitest, `src/*.test.ts`):** the pure modules, `phone.ts` and `toast.ts`.
-- **Browser (Playwright, `e2e/`):** the Alpine wiring in `main.ts`, the markup in `index.html` and `qr.ts`, against the production build. Import `test` and `expect` from `e2e/test.ts`, not from Playwright: it fails any test in which the security policy blocks something or an Alpine expression breaks.
+- **Unit (Vitest, `src/*.test.ts`):** every module except `main.ts`. They run in Node, without a DOM: `zzlink.test.ts` and `qr.test.ts` simulate only what the code uses from the browser.
+- **Browser (Playwright, `e2e/`):** the component connected to Alpine and to the markup in `index.html`, and the real QR code, against the production build. Import `test` and `expect` from `e2e/test.ts`, not from Playwright: it fails any test in which the security policy blocks something or an Alpine expression breaks.
 
-Unit tests must cover at least 75% of the lines of the code. `npm run verify` measures it with Vitest and fails below that. When it fails, write the missing tests: never lower the minimum, exclude code or write tests without assertions just to pass. `main.ts` and `qr.ts` are a recorded exception, see "Agentic workflow".
+Unit tests must cover at least 75% of the lines of the code. `npm run verify` measures it with Vitest and fails below that. When it fails, write the missing tests: never lower the minimum, exclude code or write tests without assertions just to pass.
 
 ## Limits
 
@@ -170,5 +173,4 @@ While the pull request is open, push to `dev` only to fix it, because each push 
 This project follows the practices of the `agentic-workflow` repository. When a rule in this file differs from them on purpose, it is listed here.
 
 - Version: `7c75127`
-- Deviations:
-  - `src/main.ts` and `src/qr.ts` are excluded from the unit test coverage, because only the browser tests cover them today. This is temporary: the logic that does not depend on Alpine must move out of `main.ts` and get unit tests, and then the exclusions are removed.
+- Deviations: none

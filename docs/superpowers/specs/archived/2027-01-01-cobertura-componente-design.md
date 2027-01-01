@@ -1,6 +1,6 @@
 # Cobertura de todo o código
 
-Data: 2027-01-01. Base: `dev`. Origem: desvio registrado no [AGENTS.md](../../../AGENTS.md) e pendência do [REVIEW.md](../../../REVIEW.md).
+Data: 2027-01-01. Base: `dev`. Origem: desvio registrado no [AGENTS.md](../../../../AGENTS.md) e pendência do [REVIEW.md](../../../../REVIEW.md).
 Status: direção aprovada em 2027-01-01, com o pedido para executar a tarefa.
 
 ## Intenção

@@ -79,7 +79,10 @@ npx vitest run src/phone.test.ts
 ```
 zzlink_web/
 ├── src/
-│   ├── main.ts        # Componente Alpine.js — wiring de estado e ações
+│   ├── main.ts        # Entrada: registra o componente e inicia o Alpine.js
+│   ├── zzlink.ts      # Componente: estado e ações da página
+│   ├── countries.ts   # Países e o que muda com cada um
+│   ├── history.ts     # Histórico no localStorage
 │   ├── phone.ts       # Leitura do número, código do país e URL (pura, sem DOM)
 │   ├── qr.ts          # Desenho do QR Code, com o qrcode carregado sob demanda
 │   ├── toast.ts       # Controlador de notificações (puro, sem DOM)
@@ -97,9 +100,9 @@ zzlink_web/
 
 ## Como funciona
 
-O componente `zzlink` é registrado em `src/main.ts` com `Alpine.data` e referenciado pelo `index.html` via `x-data="zzlink()"`. O Alpine.js torna o objeto retornado reativo — sem build step de framework, sem virtual DOM.
+O componente `zzlink` fica em `src/zzlink.ts`, é registrado em `src/main.ts` com `Alpine.data` e é referenciado pelo `index.html` via `x-data="zzlink()"`. O Alpine.js torna o objeto retornado reativo — sem build step de framework, sem virtual DOM.
 
-A leitura dos números fica em `phone.ts` (funções puras, com testes unitários). O `main.ts` liga essas funções ao estado reativo do Alpine, e os testes em `e2e/` verificam essa ligação no navegador.
+A leitura dos números fica em `phone.ts` (funções puras, com testes unitários). O `zzlink.ts` liga essas funções ao estado da página. Os testes unitários verificam o componente sem navegador, e os testes em `e2e/` verificam a página inteira no navegador.
 
 ## Deploy
 
