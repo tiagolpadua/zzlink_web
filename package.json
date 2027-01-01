@@ -12,8 +12,8 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write \"**/*.{ts,css}\" index.html",
-    "format:check": "prettier --check \"**/*.{ts,css}\" index.html",
+    "format": "prettier --write \"**/*.{ts,css}\" index.html 404.html",
+    "format:check": "prettier --check \"**/*.{ts,css}\" index.html 404.html",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -48,7 +48,7 @@
     "*.css": [
       "prettier --write"
     ],
-    "index.html": [
+    "{index,404}.html": [
       "prettier --write"
     ]
   },

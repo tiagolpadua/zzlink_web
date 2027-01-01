@@ -21,6 +21,8 @@ function readHeaders(path: string): Record<string, string> {
 }
 
 export default defineConfig({
+  // Unknown addresses answer 404 instead of the home page, as on Cloudflare
+  appType: 'mpa',
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
@@ -28,6 +30,7 @@ export default defineConfig({
     outDir: 'dist',
     // The security policy blocks data: URLs
     assetsInlineLimit: 0,
+    rollupOptions: { input: ['index.html', '404.html'] },
   },
   preview: {
     headers: readHeaders('./public/_headers'),
