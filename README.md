@@ -89,7 +89,7 @@ zzlink_web/
 │   └── style.css      # Estilos, processados pelo Vite
 ├── e2e/               # Testes de navegador (Playwright)
 ├── docs/              # Handoff de design, origem das imagens, planos e designs
-├── public/            # Ícones, imagem de compartilhamento, _headers e robots.txt
+├── public/            # Ícones, imagem de compartilhamento, manifest, _headers e robots.txt
 ├── index.html         # Markup Alpine.js com x-data="zzlink()"
 ├── 404.html           # Página para endereços inexistentes
 ├── vite.config.ts

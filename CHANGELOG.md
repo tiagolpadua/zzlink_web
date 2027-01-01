@@ -7,6 +7,14 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.3.0] — 2027-01-01
+
+### Adicionado
+
+- O site pode ser instalado como aplicativo pelo Chrome, no computador e no celular. Ainda precisa de internet para abrir.
+
+---
+
 ## [1.2.0] — 2027-01-01
 
 ### Adicionado
