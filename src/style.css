@@ -23,7 +23,7 @@ body {
 }
 
 ::placeholder {
-  color: #697870;
+  color: #5c6b62;
 }
 input,
 textarea,
@@ -129,7 +129,7 @@ textarea {
 .zz-wordmark-sub {
   font-size: 11px;
   font-weight: 600;
-  color: #5e8e78;
+  color: #5c6b62;
   letter-spacing: 0.2px;
 }
 
@@ -302,7 +302,7 @@ textarea {
   flex: 1;
 }
 .zz-dropdown-dial {
-  color: #8a968e;
+  color: #5c6b62;
   font-weight: 600;
 }
 
@@ -386,10 +386,9 @@ textarea {
   color: #0b6b4a;
   padding: 2px 0;
   margin-top: 14px;
-  transition: opacity 0.15s;
 }
 .zz-msg-toggle:hover {
-  opacity: 0.75;
+  text-decoration: underline;
 }
 
 .zz-textarea {
@@ -422,7 +421,7 @@ textarea {
   border: none;
   border-radius: 14px;
   cursor: pointer;
-  background: linear-gradient(160deg, #15a371, #0c7a52);
+  background: linear-gradient(160deg, #0e875c, #0b6b4a);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
@@ -540,7 +539,7 @@ textarea {
   background: #0b6b4a;
 }
 .zz-btn-copy--done {
-  background: #16a36f;
+  background: #0b6b4a;
 }
 
 /* ── Action buttons (grid) ───────────────────────────────────────────────── */
@@ -568,11 +567,11 @@ textarea {
 
 .zz-action-btn--filled {
   border: none;
-  background: #16a36f;
+  background: #0e875c;
   color: #fff;
 }
 .zz-action-btn--filled:hover {
-  background: #0e875c;
+  background: #0b6b4a;
 }
 
 .zz-action-btn--outline {
@@ -601,7 +600,7 @@ textarea {
 }
 .zz-toast--error {
   background: #fce9e9;
-  color: #d02b2b;
+  color: #b92323;
 }
 
 /* ── History card ────────────────────────────────────────────────────────── */
