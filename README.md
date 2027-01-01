@@ -7,7 +7,7 @@ Gerador de links para o WhatsApp. Digite um número de telefone brasileiro e obt
 ## Funcionalidades
 
 - Geração automática do link ao digitar (mínimo 10 dígitos)
-- Prefixo `+55` aplicado automaticamente quando ausente
+- Código do país selecionado aplicado automaticamente, inclusive ao colar números com `+55`
 - Copiar link para o clipboard
 - Abrir diretamente no WhatsApp
 - Compartilhar via Web Share API (mobile)

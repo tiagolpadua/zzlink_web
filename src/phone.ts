@@ -1,6 +1,8 @@
 const BRAZIL_CODE = '55'
 const MIN_DIGITS = 10
 const MAX_DIGITS = 20
+const BR_MAX_DIGITS = 11
+const MAX_NATIONAL_DIGITS = 15
 
 export function sanitize(phone: string): string {
   return phone.replaceAll(/\D/g, '')
@@ -11,10 +13,27 @@ export function isValid(phone: string): boolean {
   return d >= MIN_DIGITS && d <= MAX_DIGITS
 }
 
-export function toWaUrl(phone: string, message?: string): string {
-  const digits = sanitize(phone)
-  const withCode = digits.startsWith(BRAZIL_CODE) ? digits : `${BRAZIL_CODE}${digits}`
-  const base = `https://wa.me/${withCode}`
+// Returns the national digits of what was typed or pasted, without the country code.
+// `previous` is the field's value before this input; it tells typing apart from pasting.
+export function parseNational(input: string, dial: string, previous = ''): string {
+  const max = dial === BRAZIL_CODE ? BR_MAX_DIGITS : MAX_NATIONAL_DIGITS
+  let digits = sanitize(input)
+
+  if (/^\s*(?:\+|00)/.test(input)) {
+    digits = digits.replace(/^00/, '')
+    if (digits.startsWith(dial)) digits = digits.slice(dial.length)
+  } else if (dial === BRAZIL_CODE && digits.length > max && digits.startsWith(BRAZIL_CODE)) {
+    // 55 is also an area code (RS): an extra digit after a complete 55 mobile is just overflow.
+    const isOverflow = digits.length === max + 1 && /^559\d{8}$/.test(previous)
+    if (!isOverflow) digits = digits.slice(BRAZIL_CODE.length)
+  }
+
+  return digits.slice(0, max)
+}
+
+// Expects the full international number: the country code is never guessed.
+export function toWaUrl(fullNumber: string, message?: string): string {
+  const base = `https://wa.me/${sanitize(fullNumber)}`
   return message?.trim() ? `${base}?text=${encodeURIComponent(message.trim())}` : base
 }
 

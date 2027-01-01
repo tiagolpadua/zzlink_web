@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sanitize, isValid, toWaUrl, maskPhone } from './phone'
+import { sanitize, isValid, toWaUrl, maskPhone, parseNational } from './phone'
 
 describe('sanitize', () => {
   it('removes non-digit characters', () => {
@@ -70,15 +70,56 @@ describe('maskPhone', () => {
 })
 
 describe('toWaUrl', () => {
-  it('prepends Brazil country code when missing', () => {
-    expect(toWaUrl('11999999999')).toBe('https://wa.me/5511999999999')
-  })
-
-  it('does not double-prepend when country code is already present', () => {
-    expect(toWaUrl('5511999999999')).toBe('https://wa.me/5511999999999')
+  it.each([
+    ['BR', '5511912345678'],
+    ['US', '12025550123'],
+    ['PT', '351912345678'],
+  ])('keeps the %s country code untouched', (_country, full) => {
+    expect(toWaUrl(full)).toBe(`https://wa.me/${full}`)
   })
 
   it('strips formatting before building the URL', () => {
-    expect(toWaUrl('(11) 99999-9999')).toBe('https://wa.me/5511999999999')
+    expect(toWaUrl('+55 (11) 99999-9999')).toBe('https://wa.me/5511999999999')
+  })
+
+  it('appends the encoded message', () => {
+    expect(toWaUrl('12025550123', ' Olá & oi ')).toBe(
+      'https://wa.me/12025550123?text=Ol%C3%A1%20%26%20oi',
+    )
+  })
+})
+
+describe('parseNational', () => {
+  it('returns the digits of a number without country code', () => {
+    expect(parseNational('(11) 91234-5678', '55')).toBe('11912345678')
+  })
+
+  it.each([
+    ['+55 11 91234-5678', '55', '11912345678'],
+    ['0055 11 91234-5678', '55', '11912345678'],
+    ['5511912345678', '55', '11912345678'],
+    ['55 11 3333-4444', '55', '1133334444'],
+    ['+1 202 555 0123', '1', '2025550123'],
+    ['+351 912 345 678', '351', '912345678'],
+  ])('removes the country code from pasted %s', (input, dial, expected) => {
+    expect(parseNational(input, dial)).toBe(expected)
+  })
+
+  it('keeps area code 55 (RS) when there is no country code', () => {
+    expect(parseNational('(55) 99123-4567', '55')).toBe('55991234567')
+  })
+
+  it('ignores an extra digit typed after a complete area code 55 number', () => {
+    expect(parseNational('(55) 99123-45678', '55', '55991234567')).toBe('55991234567')
+  })
+
+  it('handles a country code typed digit by digit', () => {
+    let typed = ''
+    for (const digit of '5511912345678') typed = parseNational(typed + digit, '55', typed)
+    expect(typed).toBe('11912345678')
+  })
+
+  it('caps non-Brazilian numbers at 15 digits', () => {
+    expect(parseNational('12345678901234567', '34')).toBe('123456789012345')
   })
 })

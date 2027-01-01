@@ -7,6 +7,15 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [Não lançado]
+
+### Corrigido
+
+- Links de outros países não recebem mais o prefixo `55` do Brasil.
+- Números colados com o código do país (ex.: `+55 11 91234-5678`) não são mais truncados nem geram link para outro número.
+
+---
+
 ## [1.0.7] — 2027-01-01
 
 ### Corrigido

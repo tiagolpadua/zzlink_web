@@ -1,7 +1,7 @@
 import './style.css'
 import Alpine from 'alpinejs'
 import focus from '@alpinejs/focus'
-import { sanitize, toWaUrl, maskPhone, maskPhoneGeneric } from './phone'
+import { sanitize, parseNational, toWaUrl, maskPhone, maskPhoneGeneric } from './phone'
 import { renderQr, clearQr, downloadQr } from './qr'
 import { createToastController, type ToastType } from './toast'
 
@@ -165,10 +165,7 @@ window.zzlink = function (): ZZLinkState {
 
     onPhoneInput(this: ZZLinkData, event: Event): void {
       const input = event.target as HTMLInputElement
-      const country = this.selectedCountry()
-      const max = country.code === 'BR' ? 11 : 15
-      const digits = sanitize(input.value).slice(0, max)
-      this.rawPhone = digits
+      this.rawPhone = parseNational(input.value, this.selectedCountry().dial, this.rawPhone)
       this.error = ''
       this.result = null
 
