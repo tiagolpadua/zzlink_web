@@ -13,10 +13,24 @@ export function isValid(phone: string): boolean {
   return d >= MIN_DIGITS && d <= MAX_DIGITS
 }
 
+export type PhoneInput =
+  | { kind: 'national'; dial: string; digits: string }
+  | { kind: 'incomplete' | 'unknown' | 'tooLong'; text: string }
+
+function maxNationalDigits(dial: string): number {
+  return dial === BRAZIL_CODE ? BR_MAX_DIGITS : MAX_NATIONAL_DIGITS
+}
+
+// Brazilian numbers are often written with a zero before the area code: 011 91234-5678.
+// A lone 0 stays, so that the 00 international prefix can still be typed.
+function dropTrunkZero(digits: string, dial: string): string {
+  return dial === BRAZIL_CODE ? digits.replace(/^0(?=[1-9])/, '') : digits
+}
+
 // Returns the national digits of what was typed or pasted, without the country code.
 // `previous` is the field's value before this input; it tells typing apart from pasting.
 export function parseNational(input: string, dial: string, previous = ''): string {
-  const max = dial === BRAZIL_CODE ? BR_MAX_DIGITS : MAX_NATIONAL_DIGITS
+  const max = maxNationalDigits(dial)
   let digits = sanitize(input)
 
   if (/^\s*(?:\+|00)/.test(input)) {
@@ -28,7 +42,38 @@ export function parseNational(input: string, dial: string, previous = ''): strin
     if (!isOverflow) digits = digits.slice(BRAZIL_CODE.length)
   }
 
-  return digits.slice(0, max)
+  return dropTrunkZero(digits, dial).slice(0, max)
+}
+
+// Reads what was typed or pasted, switching country when it starts with + or 00.
+// `dial` is the selected country; `dials` are all the available ones.
+// A number with a country code is never truncated: it would lead to someone else.
+export function parsePhoneInput(
+  input: string,
+  dial: string,
+  dials: readonly string[],
+  previous = '',
+): PhoneInput {
+  let digits = sanitize(input)
+
+  // The + may come after invisible characters or "tel:", but always before any digit.
+  if (!/^[^\d+]*\+/.test(input)) {
+    if (!digits.startsWith('00')) {
+      return { kind: 'national', dial, digits: parseNational(input, dial, previous) }
+    }
+    digits = digits.slice(2)
+  }
+
+  const match = dials.find((d) => digits.startsWith(d))
+  if (match === undefined) {
+    const isPartial = dials.some((d) => d.startsWith(digits))
+    return { kind: isPartial ? 'incomplete' : 'unknown', text: input }
+  }
+
+  const national = dropTrunkZero(digits.slice(match.length), match)
+  return national.length > maxNationalDigits(match)
+    ? { kind: 'tooLong', text: input }
+    : { kind: 'national', dial: match, digits: national }
 }
 
 // Expects the full international number: the country code is never guessed.

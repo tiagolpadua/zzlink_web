@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sanitize, isValid, toWaUrl, maskPhone, parseNational } from './phone'
+import { sanitize, isValid, toWaUrl, maskPhone, parseNational, parsePhoneInput } from './phone'
 
 describe('sanitize', () => {
   it('removes non-digit characters', () => {
@@ -121,5 +121,54 @@ describe('parseNational', () => {
 
   it('caps non-Brazilian numbers at 15 digits', () => {
     expect(parseNational('12345678901234567', '34')).toBe('123456789012345')
+  })
+
+  it('drops the Brazilian trunk zero', () => {
+    expect(parseNational('011 91234-5678', '55')).toBe('11912345678')
+    expect(parseNational('0', '55')).toBe('0')
+  })
+})
+
+const DIALS = ['55', '1', '351', '54', '52', '34', '57', '44']
+
+describe('parsePhoneInput', () => {
+  it.each([
+    ['+55 11 91234-5678', '55', '11912345678'],
+    ['+1 202 555 0123', '1', '2025550123'],
+    ['+351 912 345 678', '351', '912345678'],
+    ['+54 9 11 1234-5678', '54', '91112345678'],
+    ['+52 55 1234 5678', '52', '5512345678'],
+    ['+34 612 345 678', '34', '612345678'],
+    ['+57 300 123 4567', '57', '3001234567'],
+    ['+44 7400 123456', '44', '7400123456'],
+    ['001 202 555 0123', '1', '2025550123'],
+    ['(00) 1', '1', ''], // "001" digitado com a máscara BR
+    ['\u{202A}+1 202 555 0123\u{202C}', '1', '2025550123'],
+    ['tel:+12025550123', '1', '2025550123'],
+    ['+55 (011) 91234-5678', '55', '11912345678'],
+  ])('detects the country of %s', (input, dial, digits) => {
+    expect(parsePhoneInput(input, '55', DIALS)).toEqual({ kind: 'national', dial, digits })
+  })
+
+  it.each(['+', '+3', '+35', '00', '+4'])('waits for the rest of %s', (text) => {
+    expect(parsePhoneInput(text, '55', DIALS)).toEqual({ kind: 'incomplete', text })
+  })
+
+  it('reports a country code outside the list', () => {
+    const text = '+49 1512 3456789'
+    expect(parsePhoneInput(text, '55', DIALS)).toEqual({ kind: 'unknown', text })
+  })
+
+  it('never truncates a number that has a country code', () => {
+    const text = '+55 11 91234-5678 / 11 98765-4321'
+    expect(parsePhoneInput(text, '55', DIALS)).toEqual({ kind: 'tooLong', text })
+  })
+
+  it('uses the selected country when there is no prefix', () => {
+    expect(parsePhoneInput('912 345 678', '351', DIALS)).toEqual({
+      kind: 'national',
+      dial: '351',
+      digits: '912345678',
+    })
   })
 })
