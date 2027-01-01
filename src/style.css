@@ -166,7 +166,7 @@ textarea {
 
 .zz-card-generator {
   flex: 1.7 1 360px;
-  min-width: 340px;
+  min-width: 0;
   padding: 34px;
   display: flex;
   flex-direction: column;
@@ -174,7 +174,7 @@ textarea {
 }
 .zz-card-history {
   flex: 1 1 280px;
-  min-width: 280px;
+  min-width: 0;
   padding: 24px;
 }
 
@@ -550,7 +550,7 @@ textarea {
 /* ── Action buttons (grid) ───────────────────────────────────────────────── */
 .zz-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   gap: 10px;
   margin-top: 14px;
 }
@@ -793,6 +793,7 @@ textarea {
   border-radius: 18px;
   padding: 18px;
   display: inline-flex;
+  max-width: 100%;
   margin-bottom: 16px;
 }
 
@@ -811,10 +812,14 @@ textarea {
   margin-bottom: 18px;
 }
 
+/* The QR library sets 240px on the element itself; only the display shrinks */
 #qr-container {
   display: block;
+  min-width: 0;
   width: 240px;
-  height: 240px;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 1;
 }
 
 /* ── Alpine cloak ────────────────────────────────────────────────────────── */
