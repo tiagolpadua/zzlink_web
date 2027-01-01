@@ -53,7 +53,7 @@ interface ZZLinkState {
   toggleMessage(): void
   generate(): void
   clearInput(): void
-  copyLink(text: string): Promise<void>
+  copyLink(text: string, shouldMarkCopied?: boolean): Promise<void>
   openWhatsApp(): void
   shareLink(): Promise<void>
   openQr(): void
@@ -138,6 +138,11 @@ window.zzlink = function (): ZZLinkState {
           this.toast = ''
         },
       )
+
+      // The generated link no longer matches what is on the screen
+      this.$watch('message', () => {
+        this.result = null
+      })
 
       this.$watch('showQr', (isActive) => {
         if (isActive) {
@@ -270,11 +275,12 @@ window.zzlink = function (): ZZLinkState {
       this.copied = false
     },
 
-    async copyLink(this: ZZLinkData, text: string): Promise<void> {
+    async copyLink(this: ZZLinkData, text: string, shouldMarkCopied = false): Promise<void> {
       try {
         await navigator.clipboard.writeText(text)
-        this.copied = true
         toastCtrl?.show('Link copiado!', 'success')
+        if (!shouldMarkCopied) return
+        this.copied = true
         setTimeout(() => {
           this.copied = false
         }, COPY_FEEDBACK_MS)
@@ -296,7 +302,7 @@ window.zzlink = function (): ZZLinkState {
           /* cancelled */
         }
       } else {
-        await this.copyLink(this.result.link)
+        await this.copyLink(this.result.link, true)
       }
     },
 
