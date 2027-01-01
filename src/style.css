@@ -1,3 +1,6 @@
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/space-grotesk';
+
 /* ── Reset ───────────────────────────────────────────────────────────────── */
 *,
 *::before,
@@ -12,7 +15,7 @@ body {
 }
 
 body {
-  font-family: 'Manrope', system-ui, sans-serif;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
   background:
     radial-gradient(1100px 520px at 50% -160px, #d8efe2 0%, rgba(216, 239, 226, 0) 60%), #eef1ec;
   color: #0f1e18;
@@ -117,7 +120,7 @@ textarea {
   line-height: 1.05;
 }
 .zz-wordmark-title {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Space Grotesk Variable', sans-serif;
   font-weight: 700;
   font-size: 18px;
   letter-spacing: -0.2px;
@@ -177,7 +180,7 @@ textarea {
 
 /* ── Typography ──────────────────────────────────────────────────────────── */
 .zz-h1 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Space Grotesk Variable', sans-serif;
   font-weight: 700;
   font-size: 26px;
   letter-spacing: -0.5px;
@@ -186,7 +189,7 @@ textarea {
 }
 
 .zz-h2 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Space Grotesk Variable', sans-serif;
   font-weight: 600;
   font-size: 16px;
   color: #0f1e18;
@@ -802,6 +805,12 @@ textarea {
   font-weight: 600;
   color: #3c4b43;
   margin-bottom: 18px;
+}
+
+#qr-container {
+  display: block;
+  width: 240px;
+  height: 240px;
 }
 
 /* ── Alpine cloak ────────────────────────────────────────────────────────── */

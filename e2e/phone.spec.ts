@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from './test'
 
 const phone = (page: Page): Locator => page.getByLabel('Número de telefone')
 const country = (page: Page): Locator => page.locator('.zz-country-btn')

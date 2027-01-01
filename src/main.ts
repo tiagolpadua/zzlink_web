@@ -1,5 +1,5 @@
 import './style.css'
-import Alpine from 'alpinejs'
+import Alpine from '@alpinejs/csp'
 import focus from '@alpinejs/focus'
 import {
   sanitize,
@@ -79,12 +79,6 @@ interface ZZLinkData extends ZZLinkState {
   $watch(prop: string, callback: (value: unknown) => void): void
 }
 
-declare global {
-  interface Window {
-    zzlink: () => ZZLinkState
-  }
-}
-
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const COUNTRIES: Country[] = [
@@ -112,7 +106,7 @@ const PENDING_ERRORS = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-window.zzlink = function (): ZZLinkState {
+Alpine.data('zzlink', (): ZZLinkState => {
   let toastCtrl: ReturnType<typeof createToastController> | null = null
   let qrRequest = 0
 
@@ -386,7 +380,7 @@ window.zzlink = function (): ZZLinkState {
       return new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
     },
   }
-}
+})
 
 Alpine.plugin(focus)
 Alpine.start()

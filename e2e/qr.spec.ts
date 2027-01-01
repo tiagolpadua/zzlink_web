@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from './test'
 
 const ERROR = 'Não foi possível gerar o QR Code.'
 const download = (page: Page): Locator => page.getByRole('button', { name: 'Baixar PNG' })

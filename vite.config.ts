@@ -4,12 +4,33 @@ import { readFileSync } from 'node:fs'
 
 const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }
 
+// Headers that Cloudflare Pages sends with every page: the `/*` rule of its _headers file
+function readHeaders(path: string): Record<string, string> {
+  const lines = readFileSync(path, 'utf8').split('\n')
+  const headers: Record<string, string> = {}
+  const rules = lines.slice(lines.indexOf('/*') + 1)
+  for (const line of rules) {
+    const match = /^\s+([\w-]+):\s*(.+)$/.exec(line)
+    if (!match) break
+    headers[match[1]] = match[2]
+  }
+  if (!lines.includes('/*') || Object.keys(headers).length === 0) {
+    throw new Error(`No headers for /* in ${path}`)
+  }
+  return headers
+}
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
   build: {
     outDir: 'dist',
+    // The security policy blocks data: URLs
+    assetsInlineLimit: 0,
+  },
+  preview: {
+    headers: readHeaders('./public/_headers'),
   },
   test: {
     environment: 'node',

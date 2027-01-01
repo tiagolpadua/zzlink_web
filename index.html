@@ -8,20 +8,6 @@
       name="description"
       content="Crie links wa.me para WhatsApp com numero, mensagem opcional e QR Code pronto para compartilhar em segundos."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media = 'all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -210,8 +196,8 @@
             </div>
             <div class="zz-result-link-row">
               <a
-                :href="result?.link"
-                x-text="result?.link"
+                :href="result ? result.link : ''"
+                x-text="result ? result.link : ''"
                 class="zz-result-link"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -463,14 +449,9 @@
               Não foi possível gerar o QR Code.
             </p>
             <div x-show="!qrError" class="zz-qr-frame">
-              <canvas
-                id="qr-container"
-                width="240"
-                height="240"
-                style="display: block; width: 240px; height: 240px"
-              ></canvas>
+              <canvas id="qr-container" width="240" height="240"></canvas>
             </div>
-            <div class="zz-qr-number" x-text="result?.display"></div>
+            <div class="zz-qr-number" x-text="result ? result.display : ''"></div>
             <button
               type="button"
               class="zz-btn-primary"
