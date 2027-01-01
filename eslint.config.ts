@@ -85,6 +85,13 @@ export default tseslint.config(
 
   // Global ignores
   {
-    ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/', 'src/**/*.js'],
+    ignores: [
+      'dist/',
+      'node_modules/',
+      '.worktrees/',
+      'playwright-report/',
+      'test-results/',
+      'src/**/*.js',
+    ],
   },
 )

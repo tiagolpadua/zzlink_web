@@ -81,8 +81,9 @@ Plans live in `docs/superpowers/plans/` and their specs in `docs/superpowers/spe
 
 ## Worktrees
 
-All implementation work done with superpowers must happen in a separate git worktree, never in the main checkout. Worktrees live in `.worktrees/` at the project root, which is git-ignored:
+All implementation work on plans, and any other implementation done with superpowers, must happen in a separate git worktree, never in the main checkout. Worktrees live in `.worktrees/` at the project root, which is git-ignored.
 
-```bash
-git worktree add .worktrees/<name> -b <branch>
-```
+1. Create the worktree from the local `dev` branch: `git worktree add .worktrees/<name> -b <branch> dev`
+2. Implement the plan there.
+3. When the work is finished, merge the branch into the local `dev` branch.
+4. After the merge, delete the worktree: `git worktree remove .worktrees/<name>`

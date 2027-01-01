@@ -17,6 +17,9 @@ coverage/
 test-results/
 playwright-report/
 
+# Git worktrees
+.worktrees/
+
 # OS
 .DS_Store
 
