@@ -1,6 +1,6 @@
 # Entrega 3: acessibilidade, segurança e SEO
 
-Data: 2027-01-01. Base: `dev`. Origem: [REVIEW.md](../../../REVIEW.md).
+Data: 2027-01-01. Base: `dev`. Origem: [REVIEW.md](../../../../REVIEW.md).
 Status: aprovado em 2027-01-01.
 
 ## Intenção

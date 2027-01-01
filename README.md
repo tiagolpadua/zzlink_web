@@ -13,7 +13,8 @@ Gerador de links para o WhatsApp. Digite um número de telefone e obtenha um lin
 - Compartilhar via Web Share API (mobile)
 - QR Code do link gerado, com download em PNG
 - Histórico dos últimos 20 links, salvo só no navegador
-- Layout responsivo mobile-first
+- Layout responsivo, a partir de 320px
+- Uso completo por teclado e leitor de tela
 
 ## Stack
 
@@ -21,14 +22,14 @@ Gerador de links para o WhatsApp. Digite um número de telefone e obtenha um lin
 |---|---|
 | Build | [Vite](https://vitejs.dev/) |
 | Linguagem | TypeScript (strict) |
-| Reatividade | [Alpine.js](https://alpinejs.dev/) |
+| Reatividade | [Alpine.js](https://alpinejs.dev/), na versão para [CSP](https://alpinejs.dev/advanced/csp) |
 | QR Code | [qrcode](https://github.com/soldair/node-qrcode) |
-| Testes | [Vitest](https://vitest.dev/) e [Playwright](https://playwright.dev/) |
+| Testes | [Vitest](https://vitest.dev/), [Playwright](https://playwright.dev/) e [axe](https://github.com/dequelabs/axe-core) |
 | Linting | ESLint + typescript-eslint + unicorn |
 | Formatação | Prettier |
 | Git hooks | Husky + lint-staged |
 
-Alpine.js e `qrcode` vêm do npm e entram no build. O `qrcode` é baixado só quando o modal de QR Code abre.
+Alpine.js, `qrcode` e as fontes vêm do npm e entram no build: o site não carrega nada de outros domínios. O `qrcode` é baixado só quando o modal de QR Code abre.
 
 ## Desenvolvimento
 
@@ -45,7 +46,7 @@ npm run preview        # Serve o build de produção localmente
 
 npm run lint           # ESLint em todo o projeto
 npm run lint:fix       # ESLint com auto-fix
-npm run format         # Prettier em .ts, .css e index.html
+npm run format         # Prettier em .ts, .css e páginas HTML
 npm run format:check   # Verifica formatação sem alterar arquivos
 
 npm test               # Vitest (execução única)
@@ -84,8 +85,10 @@ zzlink_web/
 │   ├── toast.ts       # Controlador de notificações (puro, sem DOM)
 │   └── style.css      # Estilos, processados pelo Vite
 ├── e2e/               # Testes de navegador (Playwright)
-├── docs/              # Handoff de design, planos e designs
+├── docs/              # Handoff de design, origem das imagens, planos e designs
+├── public/            # Ícones, imagem de compartilhamento, _headers e robots.txt
 ├── index.html         # Markup Alpine.js com x-data="zzlink()"
+├── 404.html           # Página para endereços inexistentes
 ├── vite.config.ts
 ├── playwright.config.ts
 ├── tsconfig.app.json  # TypeScript para src/ (noEmit)
@@ -94,7 +97,7 @@ zzlink_web/
 
 ## Como funciona
 
-`window.zzlink` é registrado em `src/main.ts` e referenciado pelo `index.html` via `x-data="zzlink()"`. O Alpine.js torna o objeto retornado reativo — sem build step de framework, sem virtual DOM.
+O componente `zzlink` é registrado em `src/main.ts` com `Alpine.data` e referenciado pelo `index.html` via `x-data="zzlink()"`. O Alpine.js torna o objeto retornado reativo — sem build step de framework, sem virtual DOM.
 
 A leitura dos números fica em `phone.ts` (funções puras, com testes unitários). O `main.ts` liga essas funções ao estado reativo do Alpine, e os testes em `e2e/` verificam essa ligação no navegador.
 
@@ -113,6 +116,12 @@ Antes de subir, verifique localmente:
 npm run verify     # as mesmas verificações do CI
 npm run preview    # serve dist/ em http://localhost:4173
 ```
+
+Depois de publicar mudanças em cabeçalhos ou endereços, confira no site:
+
+- um endereço inexistente responde 404;
+- a página inicial traz o cabeçalho `Content-Security-Policy`;
+- a prévia aparece ao compartilhar o endereço no WhatsApp.
 
 ### Configurar o projeto do zero
 
@@ -158,6 +167,12 @@ O certificado TLS/SSL é emitido e renovado automaticamente.
 ### Cache
 
 O Vite gera nomes de arquivo com hash, o que permite cache agressivo. Os headers ficam em [`public/_headers`](public/_headers), que o Vite copia para `dist/` e o Cloudflare Pages lê automaticamente: cache de 1 ano para `/assets/*` e nenhum cache para o `index.html`.
+
+### Segurança
+
+O mesmo `public/_headers` traz a Content-Security-Policy, que só aceita arquivos do próprio site. O `npm run preview` e os testes de navegador usam a mesma política.
+
+O **Web Analytics** do Cloudflare insere um script de outro domínio, que essa política bloqueia. Para usá-lo, acrescente `https://static.cloudflareinsights.com` a `script-src` e `https://cloudflareinsights.com` a `connect-src`.
 
 ### Referências
 

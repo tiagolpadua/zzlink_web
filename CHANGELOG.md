@@ -9,7 +9,19 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Ícone do app no topo, na aba e na tela inicial do celular, e imagem ao compartilhar o endereço do site.
+- Página própria para endereços inexistentes, que agora respondem 404.
+- Lista de países com setas, Home, End, Enter, Espaço, Esc e Tab.
+- Política de segurança (Content-Security-Policy) que só aceita arquivos do próprio site.
+
 ### Corrigido
+
+- Textos e botões com contraste baixo, como "Abrir", "Gerar link" e o código do país na lista.
+- Leitores de tela anunciam o erro junto do campo, o nome do campo de mensagem, o país escolhido e o número de cada item do histórico.
+- A página e o QR Code cabem em telas de 320px, e o número digitado aparece inteiro.
+- Animações desligadas para quem pede menos movimento no sistema.
 
 - Links de outros países não recebem mais o prefixo `55` do Brasil.
 - Números colados com o código do país (ex.: `+55 11 91234-5678`) não são mais truncados nem geram link para outro número.
@@ -26,6 +38,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ### Alterado
 
+- Fontes servidas pelo próprio site, sem chamadas ao Google.
 - QR Code gerado com `qrcode` (npm), carregado só ao abrir o modal, no lugar do QRious (CDN).
 - Testes de navegador com Playwright, executados também no CI.
 - Novo `npm run verify`, que roda todas as verificações, usado também pelo CI.

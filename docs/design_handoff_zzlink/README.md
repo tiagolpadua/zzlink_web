@@ -15,6 +15,17 @@ PHP, etc.), usando os padrões e bibliotecas que você já tem. O arquivo
 para servir de referência pixel a pixel — use-o como espelho visual, mas implemente com a
 sua stack.
 
+## Mudanças depois do handoff
+O site difere deste documento nos pontos abaixo, por contraste (mínimo de 4,5:1) e identidade.
+Onde houver conflito, vale esta lista:
+
+- **Texto suave / placeholder**: `#697870` no lugar de `#9AA7A0`; `#5C6B62` no texto de
+  exemplo dos campos, no DDI da lista e no subtítulo do topo.
+- **"Abrir"**: `#0E875C`, hover `#0B6B4A`. **"Copiado!"**: `#0B6B4A`.
+- **"Gerar link" e "Baixar PNG"**: `linear-gradient(160deg,#0E875C,#0B6B4A)`.
+- **Erro no aviso**: texto `#B92323` sobre `#FCE9E9`.
+- **Ícone do topo**: ícone do app (balão com seta), em `public/favicon.svg`.
+
 ## Fidelity
 **Alta fidelidade (hifi).** Cores, tipografia, espaçamento e interações são finais.
 Recrie a UI fielmente usando os componentes/estilos do seu codebase.

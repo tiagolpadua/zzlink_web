@@ -8,7 +8,7 @@
 
 **Tech Stack:** Vite 8, TypeScript 6, `@alpinejs/csp` 3.17, Fontsource, Playwright 1.66, `@axe-core/playwright`.
 
-**Spec:** [2027-01-01-acessibilidade-seguranca-seo-design.md](../specs/2027-01-01-acessibilidade-seguranca-seo-design.md)
+**Spec:** [2027-01-01-acessibilidade-seguranca-seo-design.md](../../specs/archived/2027-01-01-acessibilidade-seguranca-seo-design.md)
 
 ## Global Constraints
 
