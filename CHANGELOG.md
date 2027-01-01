@@ -13,7 +13,9 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 - Links de outros países não recebem mais o prefixo `55` do Brasil.
 - Números colados com o código do país (ex.: `+55 11 91234-5678`) não são mais truncados nem geram link para outro número.
-- O país muda sozinho quando o número digitado ou colado começa com `+` ou `00`. Código de país fora da lista ou número longo demais mostra um erro em vez de gerar um link errado.
+- O país muda sozinho quando o número digitado ou colado começa com `+` ou `00`. Código de país fora da lista mostra um erro em vez de gerar um link errado.
+- Dígitos a mais não são mais cortados em silêncio: o campo mantém o texto e mostra um erro. O mesmo vale para textos em que não dá para saber qual é o número.
+- Editar o começo ou o meio de um número não troca mais o país cedo demais nem move o cursor para o fim.
 - O zero antes do DDD (ex.: `011 91234-5678`) é descartado em vez de cortar o último dígito.
 - Editar ou remover a mensagem descarta o link gerado antes.
 - Esc não tira mais o foco do campo quando não há nada aberto.

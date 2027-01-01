@@ -1,7 +1,7 @@
 # Entrega 1: comportamento e QR
 
 Data: 2027-01-01. Base: commit `a1f3145`. Origem: [REVIEW.md](../../../REVIEW.md).
-Status: aprovado em 2027-01-01. As regras marcadas com † foram acrescentadas ao escrever o plano.
+Status: aprovado em 2027-01-01. As regras marcadas com † foram acrescentadas ao escrever o plano; as marcadas com ‡, após a revisão da branch.
 
 ## Intenção
 
@@ -31,12 +31,15 @@ Vale para entradas que começam com `+` ou `00`, coladas ou digitadas:
 | DDI ainda incompleto (`+`, `+3`, `+35`) | O texto fica como digitado, sem erro |
 | DDI fora da lista (`+49 …`) | O texto fica no campo, aparece "Código de país não disponível." e nenhum link é gerado |
 | "Gerar link" com DDI incompleto | Erro de número incompleto, nenhum link |
-| † DDI válido com dígitos demais | O texto fica no campo, aparece "Número longo demais. Confira o número." e nenhum link é gerado |
+| † Dígitos demais, com ou sem DDI (‡) | O texto fica no campo, aparece "Número longo demais. Confira o número." e nenhum link é gerado |
+| ‡ `+` depois de um dígito, ou dígitos depois de uma palavra (`Casa 2: +351…`, `… r. 5`) | O texto fica no campo, aparece "Número inválido. Confira o número." e nenhum link é gerado |
+| ‡ DDI editado na frente de um número já preenchido | O país só muda ao sair do campo ou gerar o link |
 
+- ‡ Nenhum dígito digitado ou colado é cortado em silêncio.
 - Hoje a máscara apaga o `+` assim que ele é digitado; isso precisa mudar para a regra valer na digitação.
 - `+1` seleciona Estados Unidos, inclusive para números do Canadá. O link sai correto.
-- Sem `+` ou `00`, vale o país selecionado e as regras atuais de `parseNational`, incluindo o DDD 55.
-- † No Brasil, o zero antes do DDD é descartado (`011 91234-5678`), com ou sem DDI. Hoje ele causa o corte do último dígito.
+- Sem `+` ou `00`, vale o país selecionado. No Brasil, um `55` na frente de um número completo é lido como DDI. ‡ Com 12 dígitos começando em `559`, não dá para saber se é DDI ou o DDD 55 com um dígito a mais, e o app mostra erro.
+- † O zero antes do número nacional é descartado: `011 91234-5678` e, ‡ nos demais países, `+44 (0)7400 123456`. Hoje ele causa o corte do último dígito.
 
 ### Interface
 

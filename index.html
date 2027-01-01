@@ -116,6 +116,7 @@
                 :placeholder="phonePlaceholder()"
                 :value="formattedPhone()"
                 @input="onPhoneInput($event)"
+                @blur="resolvePending()"
                 @keydown.enter="generate()"
                 autocomplete="tel"
               />

@@ -31,7 +31,8 @@ test('Escape keeps the focus when nothing is open', async ({ page }) => {
 test('Escape closes the QR modal and returns the focus', async ({ page }) => {
   await generate(page)
   await page.getByRole('button', { name: 'QR Code' }).click()
-  await expect(page.getByRole('dialog')).toBeVisible()
+  // The focus trap starts a moment after the modal shows up
+  await expect(page.getByRole('button', { name: 'Fechar' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.locator('#qr-trigger')).toBeFocused()

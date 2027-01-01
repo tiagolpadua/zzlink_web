@@ -1,7 +1,14 @@
 import './style.css'
 import Alpine from 'alpinejs'
 import focus from '@alpinejs/focus'
-import { sanitize, parsePhoneInput, toWaUrl, maskPhone, maskPhoneGeneric } from './phone'
+import {
+  sanitize,
+  isInternational,
+  parsePhoneInput,
+  toWaUrl,
+  maskPhone,
+  maskPhoneGeneric,
+} from './phone'
 import { renderQr, clearQr, downloadQr } from './qr'
 import { createToastController, type ToastType } from './toast'
 
@@ -50,6 +57,8 @@ interface ZZLinkState {
   phonePlaceholder(): string
   formattedPhone(): string
   onPhoneInput(event: Event): void
+  readPhone(text: string): void
+  resolvePending(): void
   toggleCountry(): void
   selectCountry(idx: number): void
   toggleMessage(): void
@@ -98,6 +107,7 @@ const PENDING_ERRORS = {
   incomplete: '',
   unknown: 'Código de país não disponível.',
   tooLong: 'Número longo demais. Confira o número.',
+  invalid: 'Número inválido. Confira o número.',
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -199,41 +209,53 @@ window.zzlink = function (): ZZLinkState {
 
     onPhoneInput(this: ZZLinkData, event: Event): void {
       const input = event.target as HTMLInputElement
-      const dials = this.countries.map((c) => c.dial)
-      const parsed = parsePhoneInput(input.value, this.selectedCountry().dial, dials, this.rawPhone)
-      this.result = null
+      const caret = input.selectionEnd ?? input.value.length
+      const digitsAfterCaret = sanitize(input.value.slice(caret)).length
 
-      if (parsed.kind !== 'national') {
+      if (isInternational(input.value) && caret < input.value.length) {
+        // The country code is being edited in front of a number: wait until it is complete
+        this.result = null
         this.rawPhone = ''
-        this.pendingText = parsed.text
-        this.error = PENDING_ERRORS[parsed.kind]
+        this.pendingText = input.value
+        this.error = ''
         return
       }
 
-      this.countryIdx = dials.indexOf(parsed.dial)
-      this.rawPhone = parsed.digits
-      this.pendingText = ''
-      this.error = ''
+      this.readPhone(input.value)
+      if (this.pendingText) return
 
       const formatted = this.formattedPhone()
-      const cursorDigits = sanitize(
-        input.value.slice(0, input.selectionEnd ?? input.value.length),
-      ).length
-
       input.value = formatted
-      // Restore cursor position by counting digits up to the old cursor
-      let seen = 0
-      let newCursor = formatted.length
-      let i = 0
-      for (const ch of formatted) {
-        if (/\d/.test(ch)) seen++
-        if (seen === cursorDigits) {
-          newCursor = i + 1
-          break
-        }
-        i++
+
+      // Keep the caret right after the digit it followed, however the text was regrouped
+      let digitsBeforeCaret = sanitize(formatted).length - digitsAfterCaret
+      let position = 0
+      while (digitsBeforeCaret > 0) {
+        if (/\d/.test(formatted[position])) digitsBeforeCaret--
+        position++
       }
-      input.setSelectionRange(newCursor, newCursor)
+      input.setSelectionRange(position, position)
+    },
+
+    readPhone(this: ZZLinkData, text: string): void {
+      const dials = this.countries.map((c) => c.dial)
+      const parsed = parsePhoneInput(text, this.selectedCountry().dial, dials)
+      this.result = null
+
+      if (parsed.kind === 'national') {
+        this.countryIdx = dials.indexOf(parsed.dial)
+        this.rawPhone = parsed.digits
+        this.pendingText = ''
+        this.error = ''
+      } else {
+        this.rawPhone = ''
+        this.pendingText = parsed.text
+        this.error = PENDING_ERRORS[parsed.kind]
+      }
+    },
+
+    resolvePending(this: ZZLinkData): void {
+      if (this.pendingText) this.readPhone(this.pendingText)
     },
 
     toggleCountry(this: ZZLinkData): void {
@@ -255,6 +277,7 @@ window.zzlink = function (): ZZLinkState {
     },
 
     generate(this: ZZLinkData): void {
+      this.resolvePending()
       if (this.pendingText) {
         this.error ||= INCOMPLETE_ERROR
         this.result = null
