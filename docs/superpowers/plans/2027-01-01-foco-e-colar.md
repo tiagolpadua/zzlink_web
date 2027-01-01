@@ -29,7 +29,7 @@
 
 ---
 
-### Tarefa 1: Foco ao carregar
+### Task 1: Foco ao carregar
 
 **Arquivos:**
 - Modificar: `src/zzlink.ts` (`init`), `README.md`, `CHANGELOG.md`
@@ -91,7 +91,7 @@ test.describe('on a touch screen', () => {
 
 - [ ] **Passo 7: Commit:** `feat: focus the phone field when the page opens on a computer`
 
-### Tarefa 2: Botão de colar
+### Task 2: Botão de colar
 
 **Arquivos:**
 - Modificar: `src/zzlink.ts`, `index.html`, `src/style.css`, `README.md`, `CHANGELOG.md`
@@ -267,7 +267,7 @@ test(`the paste button is easy to touch and clear of the example at ${String(wid
 
 - [ ] **Passo 9: Commit:** `feat: add a button that pastes the number`
 
-### Tarefa 3: Conferir em celulares
+### Task 3: Conferir em celulares
 
 - [ ] **Passo 1:** integrar em `dev` conforme o `AGENTS.md`. O plano e o design ficam onde estão até o passo 4.
 - [ ] **Passo 2:** pedir ao dono autorização para o push de `dev`, que atualiza https://dev.zapzaplink.pages.dev.
