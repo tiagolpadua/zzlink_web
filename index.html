@@ -121,7 +121,7 @@
                 autocomplete="tel"
               />
               <button
-                x-show="rawPhone.length > 0"
+                x-show="rawPhone.length > 0 || pendingText"
                 type="button"
                 class="zz-clear-btn"
                 @click="clearInput()"

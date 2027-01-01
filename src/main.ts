@@ -1,7 +1,7 @@
 import './style.css'
 import Alpine from 'alpinejs'
 import focus from '@alpinejs/focus'
-import { sanitize, parseNational, toWaUrl, maskPhone, maskPhoneGeneric } from './phone'
+import { sanitize, parsePhoneInput, toWaUrl, maskPhone, maskPhoneGeneric } from './phone'
 import { renderQr, clearQr, downloadQr } from './qr'
 import { createToastController, type ToastType } from './toast'
 
@@ -32,6 +32,8 @@ interface ZZLinkState {
   countryIdx: number
   countryOpen: boolean
   rawPhone: string
+  // Text whose country code is incomplete or refused; empty when rawPhone is usable.
+  pendingText: string
   message: string
   showMessage: boolean
   result: ZZLinkResult | null
@@ -90,6 +92,13 @@ const HISTORY_KEY = 'zzlink_history'
 const HISTORY_MAX = 20
 const COPY_FEEDBACK_MS = 1600
 
+const INCOMPLETE_ERROR = 'Número incompleto. Confira o DDD e o número.'
+const PENDING_ERRORS = {
+  incomplete: '',
+  unknown: 'Código de país não disponível.',
+  tooLong: 'Número longo demais. Confira o número.',
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 
 window.zzlink = function (): ZZLinkState {
@@ -101,6 +110,7 @@ window.zzlink = function (): ZZLinkState {
     countryIdx: 0,
     countryOpen: false,
     rawPhone: '',
+    pendingText: '',
     message: '',
     showMessage: false,
     result: null,
@@ -158,6 +168,7 @@ window.zzlink = function (): ZZLinkState {
     },
 
     formattedPhone(this: ZZLinkData): string {
+      if (this.pendingText) return this.pendingText
       const country = this.selectedCountry()
       const digits = sanitize(this.rawPhone)
       return (country.code === 'BR' ? maskPhone : maskPhoneGeneric)(digits)
@@ -165,9 +176,21 @@ window.zzlink = function (): ZZLinkState {
 
     onPhoneInput(this: ZZLinkData, event: Event): void {
       const input = event.target as HTMLInputElement
-      this.rawPhone = parseNational(input.value, this.selectedCountry().dial, this.rawPhone)
-      this.error = ''
+      const dials = this.countries.map((c) => c.dial)
+      const parsed = parsePhoneInput(input.value, this.selectedCountry().dial, dials, this.rawPhone)
       this.result = null
+
+      if (parsed.kind !== 'national') {
+        this.rawPhone = ''
+        this.pendingText = parsed.text
+        this.error = PENDING_ERRORS[parsed.kind]
+        return
+      }
+
+      this.countryIdx = dials.indexOf(parsed.dial)
+      this.rawPhone = parsed.digits
+      this.pendingText = ''
+      this.error = ''
 
       const formatted = this.formattedPhone()
       const cursorDigits = sanitize(
@@ -198,6 +221,7 @@ window.zzlink = function (): ZZLinkState {
       this.countryIdx = idx
       this.countryOpen = false
       this.rawPhone = ''
+      this.pendingText = ''
       this.result = null
       this.error = ''
     },
@@ -208,10 +232,15 @@ window.zzlink = function (): ZZLinkState {
     },
 
     generate(this: ZZLinkData): void {
+      if (this.pendingText) {
+        this.error ||= INCOMPLETE_ERROR
+        this.result = null
+        return
+      }
       const country = this.selectedCountry()
       const min = country.code === 'BR' ? 10 : 7
       if (this.rawPhone.length < min) {
-        this.error = 'Número incompleto. Confira o DDD e o número.'
+        this.error = INCOMPLETE_ERROR
         this.result = null
         return
       }
@@ -232,6 +261,7 @@ window.zzlink = function (): ZZLinkState {
 
     clearInput(this: ZZLinkData): void {
       this.rawPhone = ''
+      this.pendingText = ''
       this.result = null
       this.error = ''
       this.message = ''
