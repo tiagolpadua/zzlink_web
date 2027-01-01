@@ -7,6 +7,18 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [Não lançado]
+
+### Adicionado
+
+- Clicar em um link recente o traz de volta ao card, com número e mensagem, pronto para abrir, compartilhar ou ver o QR Code.
+
+### Removido
+
+- Botão de copiar na lista de links recentes: a cópia é feita pelo card.
+
+---
+
 ## [1.1.1] — 2027-01-01
 
 ### Alterado

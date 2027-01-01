@@ -46,7 +46,7 @@ interface ZZLinkState {
   generate(): void
   reopenLink(link: string): void
   clearInput(): void
-  copyLink(text: string, shouldMarkCopied?: boolean): Promise<void>
+  copyLink(text: string): Promise<void>
   openWhatsApp(): void
   shareLink(): Promise<void>
   openQr(): void
@@ -342,11 +342,10 @@ export function createZzlink(): ZZLinkState {
       this.copied = false
     },
 
-    async copyLink(this: ZZLinkData, text: string, shouldMarkCopied = false): Promise<void> {
+    async copyLink(this: ZZLinkData, text: string): Promise<void> {
       try {
         await navigator.clipboard.writeText(text)
         toastCtrl?.show('Link copiado!', 'success')
-        if (!shouldMarkCopied) return
         this.copied = true
         setTimeout(() => {
           this.copied = false
@@ -369,7 +368,7 @@ export function createZzlink(): ZZLinkState {
           /* cancelled */
         }
       } else {
-        await this.copyLink(this.result.link, true)
+        await this.copyLink(this.result.link)
       }
     },
 

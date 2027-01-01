@@ -113,8 +113,9 @@ test('history buttons name their number', async ({ page }) => {
   await createLink(page)
   const item = page.locator('.zz-history-item')
   await expect(
-    item.getByRole('button', { name: 'Copiar link de +55 (11) 91234-5678' }),
+    item.getByRole('button', { name: 'Recarregar link de +55 (11) 91234-5678' }),
   ).toBeVisible()
+  await expect(item.getByRole('button')).toHaveCount(2)
   await item.getByRole('button', { name: 'Excluir link de +55 (11) 91234-5678' }).click()
   await expect(item).toHaveCount(0)
 })

@@ -29,6 +29,18 @@ async function generate(page: Page): Promise<void> {
   await expect(page.locator('.zz-result')).toBeVisible()
 }
 
+async function fillHistory(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const items = Array.from({ length: 20 }, (_, i) => ({
+      id: String(i),
+      link: `https://wa.me/55119123456${String(i + 10)}?text=${'a'.repeat(300)}`,
+      display: `+55 (11) 91234-56${String(i + 10)}`,
+      ts: i,
+    }))
+    localStorage.setItem('zzlink_history', JSON.stringify(items))
+  })
+}
+
 test.use({ viewport: { width: WIDTH, height: 640 }, contextOptions: { reducedMotion: 'reduce' } })
 
 test('the page fits at the start and with the country list open', async ({ page }) => {
@@ -40,20 +52,28 @@ test('the page fits at the start and with the country list open', async ({ page 
 })
 
 test('the page fits with a long message and a full history', async ({ page }) => {
-  await page.addInitScript(() => {
-    const items = Array.from({ length: 20 }, (_, i) => ({
-      id: String(i),
-      link: `https://wa.me/55119123456${String(i + 10)}?text=${'a'.repeat(300)}`,
-      display: `+55 (11) 91234-56${String(i + 10)}`,
-      ts: i,
-    }))
-    localStorage.setItem('zzlink_history', JSON.stringify(items))
-  })
+  await fillHistory(page)
   await page.goto('/')
   await expect(page.locator('.zz-history-item')).toHaveCount(20)
   await page.getByRole('button', { name: 'Adicionar mensagem' }).click()
   await page.getByLabel('Mensagem', { exact: true }).fill('mensagem '.repeat(55))
   await generate(page)
+  expect(await overflows(page)).toEqual([])
+})
+
+test('reloading the last recent link shows the result', async ({ page }) => {
+  await fillHistory(page)
+  await page.goto('/')
+  await page
+    .getByRole('button', { name: /^Recarregar/ })
+    .last()
+    .click()
+  await expect(page.locator('#result')).toBeFocused()
+  const header = await page.locator('.zz-header').boundingBox()
+  const result = await page.locator('#result').boundingBox()
+  // The header is sticky and would cover the result
+  expect(result?.y).toBeGreaterThanOrEqual(header?.height ?? Infinity)
+  await expect(page.locator('.zz-result-header')).toBeInViewport({ ratio: 1 })
   expect(await overflows(page)).toEqual([])
 })
 

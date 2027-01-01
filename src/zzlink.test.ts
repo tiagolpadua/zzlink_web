@@ -378,7 +378,7 @@ describe('reopening a recent link', () => {
 describe('copying and sharing', () => {
   it('confirms the copy for a moment', async () => {
     const app = withLink()
-    await app.copyLink('https://wa.me/1', true)
+    await app.copyLink('https://wa.me/1')
     expect(page.writeText).toHaveBeenCalledWith('https://wa.me/1')
     expect(app).toMatchObject({ copied: true, toast: 'Link copiado!', toastType: 'success' })
 
@@ -388,16 +388,10 @@ describe('copying and sharing', () => {
     expect(app.toast).toBe('')
   })
 
-  it('does not mark the main button when copying from the history', async () => {
-    const app = withLink()
-    await app.copyLink('https://wa.me/1')
-    expect(app).toMatchObject({ copied: false, toast: 'Link copiado!' })
-  })
-
   it('says when the copy fails', async () => {
     page.writeText.mockRejectedValueOnce(new Error('denied'))
     const app = withLink()
-    await app.copyLink('https://wa.me/1', true)
+    await app.copyLink('https://wa.me/1')
     expect(app).toMatchObject({ copied: false, toast: 'Falha ao copiar.', toastType: 'error' })
   })
 

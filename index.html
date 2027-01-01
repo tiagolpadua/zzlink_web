@@ -222,10 +222,19 @@
           ></p>
 
           <!-- Result box -->
-          <div x-cloak x-show="result" x-transition class="zz-result">
+          <div
+            x-cloak
+            x-show="result"
+            x-transition
+            id="result"
+            class="zz-result"
+            tabindex="-1"
+            role="group"
+            aria-labelledby="result-label"
+          >
             <div class="zz-result-header">
               <span class="zz-result-pulse"></span>
-              <span class="zz-result-label">Seu link está pronto</span>
+              <span id="result-label" class="zz-result-label">Seu link está pronto</span>
             </div>
             <div class="zz-result-link-row">
               <a
@@ -239,7 +248,7 @@
                 type="button"
                 class="zz-btn-copy"
                 :class="{ 'zz-btn-copy--done': copied }"
-                @click="copyLink(result.link, true)"
+                @click="copyLink(result.link)"
               >
                 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none">
                   <rect
@@ -371,47 +380,26 @@
           <div x-cloak x-show="history.length > 0" class="zz-history-list">
             <template x-for="h in history" :key="h.id">
               <div class="zz-history-item">
-                <div class="zz-history-icon">
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M9 15l6-6M10 7l1-1a3.5 3.5 0 0 1 5 5l-1 1M14 17l-1 1a3.5 3.5 0 0 1-5-5l1-1"
-                      stroke="#0E875C"
-                      stroke-width="1.7"
-                      stroke-linecap="round"
-                    />
-                  </svg>
-                </div>
-                <div class="zz-history-meta">
-                  <div class="zz-history-display" x-text="h.display"></div>
-                  <div class="zz-history-sub">
-                    <span x-text="h.link.replace('https://', '').split('?')[0]"></span>
-                    <span> · </span>
-                    <span x-text="relativeTime(h.ts)"></span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  class="zz-icon-btn"
-                  @click="copyLink(h.link)"
-                  :aria-label="'Copiar link de ' + h.display"
-                >
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
-                    <rect
-                      x="9"
-                      y="9"
-                      width="11"
-                      height="11"
-                      rx="2.5"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                    />
-                    <path
-                      d="M5 15V6a2 2 0 0 1 2-2h8"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                    />
-                  </svg>
+                <button type="button" class="zz-history-open" @click="reopenLink(h.link)">
+                  <span class="zz-sr-only">Recarregar link de </span>
+                  <span class="zz-history-icon">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M9 15l6-6M10 7l1-1a3.5 3.5 0 0 1 5 5l-1 1M14 17l-1 1a3.5 3.5 0 0 1-5-5l1-1"
+                        stroke="#0E875C"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <span class="zz-history-meta">
+                    <span class="zz-history-display" x-text="h.display"></span>
+                    <span class="zz-history-sub">
+                      <span x-text="h.link.replace('https://', '').split('?')[0]"></span>
+                      <span> · </span>
+                      <span x-text="relativeTime(h.ts)"></span>
+                    </span>
+                  </span>
                 </button>
                 <button
                   type="button"

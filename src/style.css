@@ -458,6 +458,12 @@ textarea {
 }
 
 /* ── Result box ──────────────────────────────────────────────────────────── */
+/* Brought into view by a recent link: stays clear of the sticky header */
+.zz-result,
+.zz-phone-input {
+  scroll-margin-top: 80px;
+}
+
 .zz-result {
   margin-top: 24px;
   background: linear-gradient(180deg, #f0faf4, #eaf7ef);
@@ -641,8 +647,7 @@ textarea {
 .zz-history-item {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 11px;
+  padding-right: 11px;
   border: 1px solid #ecefea;
   border-radius: 13px;
   background: #fcfdfc;
@@ -653,6 +658,26 @@ textarea {
 .zz-history-item:hover {
   border-color: #d7ebdf;
   background: #f8fbf8;
+}
+
+.zz-history-open {
+  position: relative; /* keeps the hidden text inside the scrolling list */
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+/* The list would cut an outline drawn outside the button */
+.zz-history-open:focus-visible {
+  outline: 2px solid #0e875c;
+  outline-offset: -2px;
 }
 
 .zz-history-icon {
@@ -671,6 +696,7 @@ textarea {
   min-width: 0;
 }
 .zz-history-display {
+  display: block;
   font-size: 13.5px;
   font-weight: 700;
   color: #1b2a23;
@@ -679,6 +705,7 @@ textarea {
   text-overflow: ellipsis;
 }
 .zz-history-sub {
+  display: block;
   font-size: 11.5px;
   color: #5c6b62;
   white-space: nowrap;
