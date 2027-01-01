@@ -7,6 +7,14 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [Não lançado]
+
+### Adicionado
+
+- Medição de visitas pelo Web Analytics do Cloudflare, sem enviar o telefone nem a mensagem.
+
+---
+
 ## [1.3.0] — 2027-01-01
 
 ### Adicionado

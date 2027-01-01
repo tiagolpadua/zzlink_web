@@ -59,7 +59,7 @@ The CSP build (`@alpinejs/csp`) parses the expressions in `index.html` by itself
 
 ### Security policy
 
-`public/_headers` holds the Content-Security-Policy that Cloudflare sends. It only allows files from the site: no inline scripts or `style=""`, no `data:` URLs, no other domains. `vite.config.ts` reads the same file, so `npm run preview` and the browser tests run under the published policy. `npm run dev` does not.
+`public/_headers` holds the Content-Security-Policy that Cloudflare sends. It only allows files from the site and the two domains of Cloudflare Web Analytics, whose script Cloudflare adds when it publishes: no inline scripts or `style=""`, no `data:` URLs, no other domains. `vite.config.ts` reads the same file, so `npm run preview` and the browser tests run under the published policy. `npm run dev` does not.
 
 ### Accessibility
 

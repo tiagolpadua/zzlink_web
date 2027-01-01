@@ -8,6 +8,37 @@ test('serves the published security policy', async ({ page }) => {
   expect(policy).not.toContain('unsafe')
 })
 
+test('allows only the Cloudflare analytics domains', async ({ page }) => {
+  const response = await page.goto('/')
+  const policy = response?.headers()['content-security-policy'] ?? ''
+  const external = policy.split(';').flatMap((directive) => {
+    const [name, ...sources] = directive.trim().split(/\s+/)
+    return sources.filter((s) => !s.startsWith("'")).map((s) => `${name} ${s}`)
+  })
+  expect(external).toEqual([
+    'script-src https://static.cloudflareinsights.com',
+    'connect-src https://cloudflareinsights.com',
+  ])
+})
+
+// Cloudflare adds the real script when it publishes: here a fake one takes its place
+test('lets the Cloudflare beacon load and report', async ({ page }) => {
+  const script = 'https://static.cloudflareinsights.com/beacon.min.js'
+  const report = 'https://cloudflareinsights.com/cdn-cgi/rum'
+  await page.route(script, (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `void fetch('${report}', { method: 'POST', mode: 'no-cors' })`,
+    }),
+  )
+  await page.route(report, (route) => route.fulfill({ status: 204 }))
+  await page.goto('/')
+  const reported = page.waitForRequest(report)
+  await page.addScriptTag({ url: script })
+  const request = await reported
+  expect(request.method()).toBe('POST')
+})
+
 test('requests nothing from other sites', async ({ page, baseURL }) => {
   const external: string[] = []
   page.on('request', (request) => {

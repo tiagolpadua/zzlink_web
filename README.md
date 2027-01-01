@@ -29,7 +29,7 @@ Gerador de links para o WhatsApp. Digite um número de telefone e obtenha um lin
 | Formatação | Prettier |
 | Git hooks | Husky + lint-staged |
 
-Alpine.js, `qrcode` e as fontes vêm do npm e entram no build: o site não carrega nada de outros domínios. O `qrcode` é baixado só quando o modal de QR Code abre.
+Alpine.js, `qrcode` e as fontes vêm do npm e entram no build: o site não carrega nada de outros domínios, exceto o script de medição que o Cloudflare insere ao publicar. O `qrcode` é baixado só quando o modal de QR Code abre.
 
 ## Desenvolvimento
 
@@ -174,9 +174,13 @@ O Vite gera nomes de arquivo com hash, o que permite cache agressivo. Os headers
 
 ### Segurança
 
-O mesmo `public/_headers` traz a Content-Security-Policy, que só aceita arquivos do próprio site. O `npm run preview` e os testes de navegador usam a mesma política.
+O mesmo `public/_headers` traz a Content-Security-Policy, que só aceita arquivos do próprio site e a medição do Cloudflare. O `npm run preview` e os testes de navegador usam a mesma política.
 
-O **Web Analytics** do Cloudflare insere um script de outro domínio, que essa política bloqueia. Para usá-lo, acrescente `https://static.cloudflareinsights.com` a `script-src` e `https://cloudflareinsights.com` a `connect-src`.
+### Medição de visitas
+
+O **Web Analytics** do Cloudflare mostra visitas, origem, páginas, países, navegadores e desempenho. Ele não registra query strings nem ações como copiar um link, e o endereço da página nunca contém o telefone ou a mensagem.
+
+O script não está no repositório: o Cloudflare o insere ao publicar. Para ligar, acesse **Workers & Pages** → `zapzaplink` → **Metrics** → **Web Analytics** → **Enable** e publique de novo. A política de segurança já libera `https://static.cloudflareinsights.com` (script) e `https://cloudflareinsights.com` (envio).
 
 ### Referências
 
