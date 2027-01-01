@@ -2,7 +2,7 @@
 
 Gerador de links para o WhatsApp. Digite um número de telefone brasileiro e obtenha um link `wa.me` pronto para copiar, compartilhar ou abrir diretamente no WhatsApp.
 
-**[→ Abrir no GitHub Pages](https://tiagolpadua.github.io/zzlink_web)**
+**[→ Abrir o ZZLink](https://zapzaplink.pages.dev)**
 
 ## Funcionalidades
 

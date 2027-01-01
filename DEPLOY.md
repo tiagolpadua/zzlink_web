@@ -54,7 +54,7 @@ Na tela de configuração do projeto, preencha:
 
 | Campo                                  | Valor                              |
 |----------------------------------------|------------------------------------|
-| **Project name**                       | `zzlink_web`                       |
+| **Project name**                       | `zapzaplink`                       |
 | **Production branch**                  | `main`                             |
 | **Build command**                      | `npm run build`                    |
 | **Deploy command**                     | `npx wrangler pages deploy dist`   |
@@ -90,7 +90,7 @@ O primeiro deploy leva cerca de 1-2 minutos.
 Após o deploy, o projeto fica disponível em:
 
 ```
-https://zzlink-web.pages.dev
+https://zapzaplink.pages.dev
 ```
 
 > O subdomínio é baseado no **Project name** escolhido no passo 2.3.
@@ -112,7 +112,7 @@ git push origin main
 
 Pull Requests também geram **preview deployments** com URL única:
 ```
-https://<hash>.zzlink-web.pages.dev
+https://<hash>.zapzaplink.pages.dev
 ```
 
 ---
@@ -128,7 +128,7 @@ Para usar um domínio próprio (ex.: `zzlink.com.br`):
    ```
    Tipo:  CNAME
    Nome:  @ (ou subdomínio, ex.: www)
-   Valor: zzlink-web.pages.dev
+   Valor: zapzaplink.pages.dev
    ```
 5. Aguarde a propagação do DNS (pode levar até 24h, mas costuma ser minutos no Cloudflare).
 
