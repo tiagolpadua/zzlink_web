@@ -1,6 +1,6 @@
 # Revisão do zzlink_web: pendências
 
-Revisão original em 2027-01-01, sobre o commit `dce68fb` (v1.0.7). Atualizada no mesmo dia, após a divisão do `main.ts`. Só estão aqui os itens ainda pendentes. O que já foi corrigido está em "Não lançado" no [CHANGELOG.md](CHANGELOG.md).
+Revisão original em 2027-01-01, sobre o commit `dce68fb` (v1.0.7). Atualizada no mesmo dia, após a divisão do `main.ts`. Só estão aqui os itens ainda pendentes. O que já foi corrigido está na versão 1.1.0 do [CHANGELOG.md](CHANGELOG.md).
 
 | Verificação | Resultado |
 |---|---|
