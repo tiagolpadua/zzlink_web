@@ -95,7 +95,7 @@ Recrie a UI fielmente usando os componentes/estilos do seu codebase.
 - **Item** (lista, gap 9px, scroll máx. 440px): borda `1px solid #ECEFEA`, radius 13px,
   fundo `#FCFDFC`. Ícone de link em quadrado `34px` verde-claro `#EAF7EF`. Número em
   13.5px/700 `#1B2A23`; abaixo `short · tempo relativo` em 11.5px `#9AA7A0`.
-  Botões copiar e excluir (30px, fundo `#F0F2EF`).
+  Clique recarrega o link no card. Botão excluir (30px, fundo `#F0F2EF`).
 - **Estado vazio**: ícone em quadrado `54px` `#F2F6F1`, "Nenhum link ainda" (14px/600) +
   "Os links que você gerar aparecem aqui." (13px, `#9AA7A0`).
 

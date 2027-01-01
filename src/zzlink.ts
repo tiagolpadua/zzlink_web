@@ -1,6 +1,6 @@
 import { COUNTRIES, formatNational, minDigits, placeholderFor, type Country } from './countries'
 import { addToHistory, loadHistory, relativeTime, saveHistory, type HistoryItem } from './history'
-import { sanitize, isInternational, parsePhoneInput, toWaUrl } from './phone'
+import { sanitize, isInternational, parsePhoneInput, parseWaUrl, toWaUrl } from './phone'
 import { renderQr, clearQr, downloadQr } from './qr'
 import { createToastController, type ToastType } from './toast'
 
@@ -42,9 +42,11 @@ interface ZZLinkState {
   closeCountries(shouldRefocus: boolean): void
   onCountryKey(event: KeyboardEvent): void
   toggleMessage(): void
+  buildResult(): boolean
   generate(): void
+  reopenLink(link: string): void
   clearInput(): void
-  copyLink(text: string, shouldMarkCopied?: boolean): Promise<void>
+  copyLink(text: string): Promise<void>
   openWhatsApp(): void
   shareLink(): Promise<void>
   openQr(): void
@@ -85,6 +87,15 @@ function focusHistory(index: number): void {
   target.focus()
 }
 
+// Alpine shows the result in a timer, and only a visible element takes the focus
+function showAndFocus(selector: string): void {
+  setTimeout(() => {
+    const target = document.querySelector<HTMLElement>(selector)
+    target?.scrollIntoView({ block: 'nearest' })
+    target?.focus({ preventScroll: true })
+  })
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export function createZzlink(): ZZLinkState {
@@ -123,9 +134,11 @@ export function createZzlink(): ZZLinkState {
         },
       )
 
-      // The generated link no longer matches what is on the screen
+      // Drop the link when it no longer matches what is on the screen. Reopening a link also
+      // changes the message, but then the two still match.
       this.$watch('message', () => {
-        this.result = null
+        const number = `${this.selectedCountry().dial}${this.rawPhone}`
+        if (this.result?.link !== toWaUrl(number, this.message)) this.result = null
       })
 
       const drawQr = async (isCurrent: () => boolean): Promise<void> => {
@@ -281,28 +294,41 @@ export function createZzlink(): ZZLinkState {
       if (!this.showMessage) this.message = ''
     },
 
-    generate(this: ZZLinkData): void {
+    // Shows the link for what is in the fields, or the reason why there is none
+    buildResult(this: ZZLinkData): boolean {
       this.resolvePending()
-      if (this.pendingText) {
+      const country = this.selectedCountry()
+      if (this.pendingText || this.rawPhone.length < minDigits(country)) {
         this.error ||= INCOMPLETE_ERROR
         this.result = null
-        return
-      }
-      const country = this.selectedCountry()
-      if (this.rawPhone.length < minDigits(country)) {
-        this.error = INCOMPLETE_ERROR
-        this.result = null
-        return
+        return false
       }
       const link = toWaUrl(`${country.dial}${this.rawPhone}`, this.message)
       const display = `+${country.dial} ${this.formattedPhone()}`
       this.result = { link, display }
       this.error = ''
       this.copied = false
+      return true
+    },
 
+    generate(this: ZZLinkData): void {
+      if (!this.buildResult() || !this.result) return
+      const { link, display } = this.result
       const now = Date.now()
       this.history = addToHistory(this.history, { id: String(now), link, display, ts: now })
       saveHistory(this.history)
+    },
+
+    // Brings a recent link back as if it had been typed, without touching the history
+    reopenLink(this: ZZLinkData, link: string): void {
+      const { number, message } = parseWaUrl(link)
+      this.message = message
+      this.showMessage = message !== ''
+      this.readPhone(`+${number}`)
+      const target = this.buildResult() ? '#result' : '#phone'
+      void this.$nextTick(() => {
+        showAndFocus(target)
+      })
     },
 
     clearInput(this: ZZLinkData): void {
@@ -316,11 +342,10 @@ export function createZzlink(): ZZLinkState {
       this.copied = false
     },
 
-    async copyLink(this: ZZLinkData, text: string, shouldMarkCopied = false): Promise<void> {
+    async copyLink(this: ZZLinkData, text: string): Promise<void> {
       try {
         await navigator.clipboard.writeText(text)
         toastCtrl?.show('Link copiado!', 'success')
-        if (!shouldMarkCopied) return
         this.copied = true
         setTimeout(() => {
           this.copied = false
@@ -343,7 +368,7 @@ export function createZzlink(): ZZLinkState {
           /* cancelled */
         }
       } else {
-        await this.copyLink(this.result.link, true)
+        await this.copyLink(this.result.link)
       }
     },
 

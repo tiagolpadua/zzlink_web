@@ -17,6 +17,12 @@ interface FakeButton {
 
 const button = (): FakeButton => ({ focus: vi.fn() })
 
+interface FakeTarget extends FakeButton {
+  scrollIntoView: ReturnType<typeof vi.fn>
+}
+
+const target = (): FakeTarget => ({ focus: vi.fn(), scrollIntoView: vi.fn() })
+
 // The page around the component: new for each test.
 interface FakePage {
   store: Map<string, string>
@@ -26,6 +32,8 @@ interface FakePage {
   removeButtons: FakeButton[]
   trigger: FakeButton
   historyTitle: FakeButton
+  result: FakeTarget
+  phone: FakeTarget
   writeText: ReturnType<typeof vi.fn>
   open: ReturnType<typeof vi.fn>
 }
@@ -38,6 +46,8 @@ const newPage = (): FakePage => ({
   removeButtons: [],
   trigger: button(),
   historyTitle: button(),
+  result: target(),
+  phone: target(),
   writeText: vi.fn(() => Promise.resolve()),
   open: vi.fn(),
 })
@@ -101,7 +111,12 @@ beforeEach(() => {
   })
   vi.stubGlobal('document', {
     querySelector: (selector: string) =>
-      ({ '#country-trigger': page.trigger, '#history-title': page.historyTitle })[selector],
+      ({
+        '#country-trigger': page.trigger,
+        '#history-title': page.historyTitle,
+        '#result': page.result,
+        '#phone': page.phone,
+      })[selector],
     querySelectorAll: (selector: string) =>
       selector === '.zz-dropdown-item' ? page.options : page.removeButtons,
     addEventListener: (_: string, listener: typeof page.pressKey) => {
@@ -204,6 +219,7 @@ describe('generating a link', () => {
     const app = start()
     type(app, '11912345678')
     app.generate()
+    app.message = 'Oi'
     page.watchers.get('message')?.('Oi')
     expect(app.result).toBeNull()
   })
@@ -299,10 +315,70 @@ describe('country list', () => {
   })
 })
 
+describe('reopening a recent link', () => {
+  const PT = 'https://wa.me/351912345678?text=Oi'
+
+  it('fills the card as if it had been typed', async () => {
+    const app = start()
+    type(app, '11912345678')
+    app.message = 'Outra'
+    app.reopenLink(PT)
+    page.watchers.get('message')?.(app.message) // Alpine calls it after the method
+    expect(app.selectedCountry().code).toBe('PT')
+    expect(app).toMatchObject({
+      rawPhone: '912345678',
+      pendingText: '',
+      message: 'Oi',
+      showMessage: true,
+      error: '',
+      copied: false,
+      result: { link: PT, display: '+351 912 345 678' },
+    })
+    await settle()
+    expect(page.result.focus).toHaveBeenCalledOnce()
+    expect(page.result.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+  })
+
+  it('closes the message field when the link has none', () => {
+    const app = start()
+    app.toggleMessage()
+    app.message = 'Oi'
+    app.reopenLink('https://wa.me/5511912345678')
+    page.watchers.get('message')?.(app.message)
+    expect(app).toMatchObject({ message: '', showMessage: false })
+    expect(app.result?.link).toBe('https://wa.me/5511912345678')
+  })
+
+  it('leaves the history as it was', () => {
+    const app = withLink()
+    type(app, '21912345678')
+    app.generate()
+    const before = structuredClone(app.history)
+    vi.advanceTimersByTime(60_000)
+    app.reopenLink(before[1].link)
+    expect(app.result?.link).toBe(before[1].link)
+    expect(app.history).toEqual(before)
+    expect(JSON.parse(page.store.get(KEY) ?? '')).toEqual(before)
+  })
+
+  it.each([
+    ['https://wa.me/55912345678', INCOMPLETE],
+    ['https://wa.me/999123', 'Código de país não disponível.'],
+    ['https://wa.me/', INCOMPLETE],
+  ])('explains what is wrong with %s', async (link, error) => {
+    const app = withLink()
+    app.reopenLink(link)
+    expect(app).toMatchObject({ result: null, error })
+    await settle()
+    expect(page.phone.focus).toHaveBeenCalledOnce()
+    expect(page.result.focus).not.toHaveBeenCalled()
+  })
+})
+
 describe('copying and sharing', () => {
   it('confirms the copy for a moment', async () => {
     const app = withLink()
-    await app.copyLink('https://wa.me/1', true)
+    await app.copyLink('https://wa.me/1')
     expect(page.writeText).toHaveBeenCalledWith('https://wa.me/1')
     expect(app).toMatchObject({ copied: true, toast: 'Link copiado!', toastType: 'success' })
 
@@ -312,16 +388,10 @@ describe('copying and sharing', () => {
     expect(app.toast).toBe('')
   })
 
-  it('does not mark the main button when copying from the history', async () => {
-    const app = withLink()
-    await app.copyLink('https://wa.me/1')
-    expect(app).toMatchObject({ copied: false, toast: 'Link copiado!' })
-  })
-
   it('says when the copy fails', async () => {
     page.writeText.mockRejectedValueOnce(new Error('denied'))
     const app = withLink()
-    await app.copyLink('https://wa.me/1', true)
+    await app.copyLink('https://wa.me/1')
     expect(app).toMatchObject({ copied: false, toast: 'Falha ao copiar.', toastType: 'error' })
   })
 

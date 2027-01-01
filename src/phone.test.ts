@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sanitize, isValid, toWaUrl, maskPhone, parsePhoneInput } from './phone'
+import { sanitize, isValid, toWaUrl, maskPhone, parsePhoneInput, parseWaUrl } from './phone'
 
 describe('sanitize', () => {
   it('removes non-digit characters', () => {
@@ -87,6 +87,22 @@ describe('toWaUrl', () => {
       'https://wa.me/12025550123?text=Ol%C3%A1%20%26%20oi',
     )
   })
+})
+
+describe('parseWaUrl', () => {
+  it.each(['', 'Olá! Tudo bem?', 'a&b=c+d 100% 😀\nfim', '?text=x'])('reads back %j', (message) => {
+    expect(parseWaUrl(toWaUrl('5511912345678', message))).toEqual({
+      number: '5511912345678',
+      message,
+    })
+  })
+
+  it.each(['', 'abc', 'https://wa.me/', 'https://wa.me/5511912345678?text=%'])(
+    'does not break with %j',
+    (link) => {
+      expect(parseWaUrl(link).message).toBe('')
+    },
+  )
 })
 
 const DIALS = ['55', '1', '351', '54', '52', '34', '57', '44']

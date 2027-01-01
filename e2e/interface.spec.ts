@@ -46,16 +46,32 @@ test('clicking anywhere else closes the country list', async ({ page }) => {
   await expect(page.getByRole('listbox')).toBeHidden()
 })
 
-test('copying from the history does not mark the result as copied', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await generate(page)
-  await page.locator('.zz-history-item').getByRole('button', { name: 'Copiar' }).click()
-  await expect(page.locator('.zz-toast')).toHaveText('Link copiado!')
-  // Read once: a retrying assertion would outlast the 1.6 s the wrong label stays up
-  const label = await page.locator('.zz-btn-copy').textContent()
-  expect(label?.trim()).toBe('Copiar')
-  await page.locator('.zz-btn-copy').click()
-  await expect(page.locator('.zz-btn-copy')).toHaveText('Copiado!')
+test('a recent link goes back to the card', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Adicionar mensagem' }).click()
+  await page.locator('.zz-textarea').fill('Oi & tchau')
+  await phone(page).fill('+351 912345678')
+  await page.getByRole('button', { name: 'Gerar link' }).click()
+  await page.getByRole('button', { name: 'Limpar', exact: true }).first().click()
+  await phone(page).fill('+55 11912345678')
+  await page.getByRole('button', { name: 'Gerar link' }).click()
+
+  await page.getByRole('button', { name: 'Recarregar link de +351 912 345 678' }).press('Enter')
+  const link = 'https://wa.me/351912345678?text=Oi%20%26%20tchau'
+  await expect(page.locator('.zz-result-link')).toHaveText(link)
+  await expect(page.locator('#result')).toBeFocused()
+  await expect(phone(page)).toHaveValue('912 345 678')
+  await expect(page.locator('.zz-textarea')).toHaveValue('Oi & tchau')
+  await expect(page.locator('.zz-history-display')).toHaveText([
+    '+55 (11) 91234-5678',
+    '+351 912 345 678',
+  ])
+
+  await page.getByRole('button', { name: 'QR Code' }).click()
+  await expect(page.getByRole('button', { name: 'Baixar PNG' })).toBeEnabled()
+  await page.keyboard.press('Escape')
+  await page.locator('.zz-textarea').fill('Outra')
+  await expect(page.locator('.zz-result')).toBeHidden()
 })
 
 test.describe('before Alpine starts', () => {
