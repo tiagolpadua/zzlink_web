@@ -39,6 +39,8 @@ Run `npm run verify` before considering a change done. CI runs the same script.
 
 Pre-commit hook (Husky + lint-staged) runs `eslint --fix` and `prettier --write` on staged `.ts` files, and `prettier --write` on staged `.css` files and `index.html`.
 
+Pre-push hook runs `npm run verify`, and a failure blocks the push.
+
 ## Architecture
 
 ### Alpine.js integration pattern
