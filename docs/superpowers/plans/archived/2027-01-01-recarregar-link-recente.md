@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript, Alpine.js (CSP), Vitest, Playwright. Nenhuma dependência nova.
 
-**Spec:** [2027-01-01-recarregar-link-recente-design.md](../specs/2027-01-01-recarregar-link-recente-design.md)
+**Spec:** [2027-01-01-recarregar-link-recente-design.md](../../specs/archived/2027-01-01-recarregar-link-recente-design.md)
 
 ## Global Constraints
 
@@ -37,7 +37,7 @@
 **Interfaces:**
 - Produces: `parseWaUrl(link: string): { number: string; message: string }` em `phone.ts`; método `reopenLink(link: string): void` no componente, declarado em `ZZLinkState`. O foco vai para o elemento `#result` ou `#phone`.
 
-- [ ] **Step 1: Testes de `parseWaUrl`**
+- [x] **Step 1: Testes de `parseWaUrl`**
 
 ```ts
 describe('parseWaUrl', () => {
@@ -57,7 +57,7 @@ describe('parseWaUrl', () => {
 })
 ```
 
-- [ ] **Step 2: Testes de `reopenLink`**
+- [x] **Step 2: Testes de `reopenLink`**
 
 Em `zzlink.test.ts`, o `document.querySelector` simulado passa a responder a `#result` e `#phone` com objetos `{ focus, scrollIntoView }` novos a cada teste (`page.result`, `page.phone`). Casos, em `describe('reopening a recent link')`:
 
@@ -117,12 +117,12 @@ it.each([
 
 O teste existente "drops the link when the message changes" passa a definir `app.message = 'Oi'` antes de chamar o watcher.
 
-- [ ] **Step 3: Ver falhar**
+- [x] **Step 3: Ver falhar**
 
 Run: `npx vitest run src/phone.test.ts src/zzlink.test.ts`
 Expected: FAIL, `parseWaUrl` e `reopenLink` não existem.
 
-- [ ] **Step 4: Implementar**
+- [x] **Step 4: Implementar**
 
   - `parseWaUrl`, ao lado de `toWaUrl`: separa na primeira ocorrência de `?text=`, aplica `sanitize` ao endereço e `decodeURIComponent` ao texto. Texto que não decodifica vira `''`.
   - Extrair de `generate()` a validação e a montagem do resultado para `buildResult(): boolean` (em `ZZLinkState`), que define `result`, `error` e `copied`. `generate()` o chama e, se der `true`, atualiza o histórico como hoje.
@@ -130,12 +130,12 @@ Expected: FAIL, `parseWaUrl` e `reopenLink` não existem.
   - Foco: depois de `$nextTick` e `setTimeout` (o Alpine mostra o elemento em um timer, como em `toggleCountry`), chama `scrollIntoView({ block: 'nearest' })` e `focus({ preventScroll: true })` em `#result`, ou em `#phone` quando há erro.
   - O `$watch` de `message` só apaga o resultado se `toWaUrl` com o país, o número e a mensagem atuais for diferente de `result.link`. Assim ele não desfaz o recarregamento, que muda a mensagem antes de o watcher rodar.
 
-- [ ] **Step 5: Ver passar**
+- [x] **Step 5: Ver passar**
 
 Run: `npx vitest run src/phone.test.ts src/zzlink.test.ts && npm run lint`
 Expected: PASS, sem avisos.
 
-- [ ] **Step 6: Commit** — `feat: reload a saved link into the component`
+- [x] **Step 6: Commit** — `feat: reload a saved link into the component`
 
 ---
 
@@ -149,7 +149,7 @@ Expected: PASS, sem avisos.
 - Consumes: `reopenLink(link: string): void` da Tarefa 1, que foca `#result` ou `#phone`.
 - Produces: `copyLink(text: string): Promise<void>`, sem o segundo parâmetro.
 
-- [ ] **Step 1: Testes de navegador**
+- [x] **Step 1: Testes de navegador**
 
 Em `interface.spec.ts`, no lugar de "copying from the history does not mark the result as copied":
 
@@ -202,12 +202,12 @@ test('reloading the last recent link shows the result', async ({ page }) => {
 })
 ```
 
-- [ ] **Step 2: Ver falhar**
+- [x] **Step 2: Ver falhar**
 
 Run: `npm run build && npx playwright test e2e/interface.spec.ts e2e/accessibility.spec.ts e2e/small-screen.spec.ts`
 Expected: FAIL só nos testes acima, por falta do botão "Recarregar".
 
-- [ ] **Step 3: HTML**
+- [x] **Step 3: HTML**
 
   - `.zz-result` ganha `id="result"`, `tabindex="-1"`, `role="group"` e `aria-labelledby="result-label"`; o `id="result-label"` fica em `.zz-result-label`.
   - Ícone e `.zz-history-meta` passam para dentro de `<button type="button" class="zz-history-open" @click="reopenLink(h.link)" :aria-label="'Recarregar link de ' + h.display">`. Os `div` de dentro viram `span`, pois um botão não aceita `div`. A lixeira fica fora dele.
@@ -215,26 +215,26 @@ Expected: FAIL só nos testes acima, por falta do botão "Recarregar".
 
 O nome não pode ser "Reabrir": ele casaria com o seletor `Abrir` de `security.spec.ts`.
 
-- [ ] **Step 4: CSS**
+- [x] **Step 4: CSS**
 
   - `.zz-history-open`: ocupa o espaço livre (`flex: 1; min-width: 0`), sem fundo nem borda, texto à esquerda, `cursor: pointer`, com o mesmo `gap` de 11px. O padding de 11px passa do item para ele, e o item fica com `padding-right: 11px`, para a área de toque ir até a borda.
   - `:focus-visible` igual ao de `.zz-dropdown-item` (`2px solid #0e875c`, `outline-offset: -2px`), porque a lista corta contornos externos.
   - `.zz-history-display` e `.zz-history-sub` com `display: block`.
   - `scroll-margin-top: 80px` em `.zz-result` e `.zz-phone-input`: o cabeçalho fixo tem 64px e cobriria o que foi rolado até o topo.
 
-- [ ] **Step 5: Simplificar `copyLink`**
+- [x] **Step 5: Simplificar `copyLink`**
 
 Só o card copia agora: remover `shouldMarkCopied` e sempre marcar `copied`. Ajustar as chamadas no HTML, em `shareLink` e nos testes, e excluir o teste unitário "does not mark the main button when copying from the history".
 
-- [ ] **Step 6: Documentação**
+- [x] **Step 6: Documentação**
 
 `CHANGELOG.md`, em uma seção `## [Não lançado]` no topo: em "Adicionado", "Clicar em um link recente o traz de volta ao card, com número e mensagem, pronto para abrir, compartilhar ou ver o QR Code."; em "Removido", "Botão de copiar na lista de links recentes: a cópia é feita pelo card." No handoff, o item passa a ter "Clique recarrega o link no card. Botão excluir (30px, fundo `#F0F2EF`)."
 
-- [ ] **Step 7: Verificar tudo**
+- [x] **Step 7: Verificar tudo**
 
 Run: `npm run verify`
 Expected: saída 0, cobertura de pelo menos 75% das linhas.
 
-- [ ] **Step 8: Commit** — `feat: reload a recent link by clicking it`
+- [x] **Step 8: Commit** — `feat: reload a recent link by clicking it`
 
 Depois, arquivar plano e spec e integrar em `dev`, conforme "Worktrees and integration" no `AGENTS.md`. Sem push e sem pull request.
