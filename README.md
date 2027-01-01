@@ -51,10 +51,10 @@ npm run format:check   # Verifica formatação sem alterar arquivos
 
 npm test               # Vitest (execução única)
 npm run test:watch     # Vitest em modo watch
-npm run test:coverage  # Vitest com relatório de cobertura V8
+npm run test:coverage  # Vitest com cobertura V8; falha abaixo de 75% das linhas
 npm run test:e2e       # Playwright contra dist/ (rode o build antes)
 
-npm run verify         # Tudo: lint, formatação, testes, build e testes de navegador
+npm run verify         # Tudo: lint, formatação, testes com cobertura, build e testes de navegador
 ```
 
 Antes do primeiro `test:e2e` ou `verify`, instale o navegador dos testes:
@@ -108,7 +108,7 @@ O site é hospedado no [Cloudflare Pages](https://developers.cloudflare.com/page
 - **Produção:** todo push na `main` publica em https://zapzaplink.pages.dev
 - **Preview:** cada Pull Request gera uma URL única, `https://<hash>.zapzaplink.pages.dev`
 
-O Cloudflare publica a `main` sem esperar o CI. Por isso, prefira trabalhar por Pull Request e só fazer o merge com o CI verde.
+O Cloudflare publica a `main` sem esperar o CI. Por isso, a `main` só muda por um Pull Request vindo de `dev`, aberto quando for hora de publicar, e o merge só deve ser feito com o CI verde. O trabalho do dia a dia é integrado em `dev`, sem Pull Request.
 
 Antes de subir, verifique localmente:
 

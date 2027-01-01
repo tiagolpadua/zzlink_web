@@ -90,6 +90,7 @@ export default tseslint.config(
       'node_modules/',
       'coverage/',
       '.worktrees/',
+      '.claude/',
       'playwright-report/',
       'test-results/',
       'src/**/*.js',

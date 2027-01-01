@@ -22,24 +22,28 @@ npm run format:check # Prettier check (no writes)
 
 npm test             # Vitest single run
 npm run test:watch   # Vitest in watch mode
-npm run test:coverage # Vitest with V8 coverage
+npm run test:coverage # Vitest with V8 coverage, fails below 75% of lines
 npm run test:e2e     # Playwright against dist/ (build first)
 
-npm run verify       # Everything: lint, format check, unit tests, build, browser tests
+npm run verify       # Everything: lint, format check, unit tests with coverage, build, browser tests
 
 # Run a single test file
 npx vitest run src/phone.test.ts
 npx playwright test e2e/phone.spec.ts
 
+# Once per clone: dependencies and Git hooks
+npm install
+
 # Once per machine, before the browser tests
 npx playwright install chromium
 ```
 
-Run `npm run verify` before considering a change done. CI runs the same script.
+Run `npm run verify` before considering a change done. CI runs the same script, only on pull requests to `main`.
 
-Pre-commit hook (Husky + lint-staged) runs `eslint --fix` and `prettier --write` on staged `.ts` files, and `prettier --write` on staged `.css` files, `index.html` and `404.html`.
+Git hooks (Husky), which must never be bypassed with `--no-verify`:
 
-Pre-push hook runs `npm run verify`, and a failure blocks the push.
+- **Pre-commit (light):** lint-staged runs `eslint --fix` and `prettier --write` on staged `.ts` files, and `prettier --write` on staged `.css` files, `index.html` and `404.html`.
+- **Pre-push (full):** runs `npm run verify`, and a failure blocks the push.
 
 ## Architecture
 
@@ -94,17 +98,77 @@ Flat config in `eslint.config.ts`. Uses `typescript-eslint` strict + stylistic a
 ### Testing scope
 
 - **Unit (Vitest, `src/*.test.ts`):** the pure modules, `phone.ts` and `toast.ts`.
-- **Browser (Playwright, `e2e/`):** the Alpine wiring in `main.ts`, the markup in `index.html` and `qr.ts`, against the production build. These files are excluded from unit coverage. Import `test` and `expect` from `e2e/test.ts`, not from Playwright: it fails any test in which the security policy blocks something or an Alpine expression breaks.
+- **Browser (Playwright, `e2e/`):** the Alpine wiring in `main.ts`, the markup in `index.html` and `qr.ts`, against the production build. Import `test` and `expect` from `e2e/test.ts`, not from Playwright: it fails any test in which the security policy blocks something or an Alpine expression breaks.
+
+Unit tests must cover at least 75% of the lines of the code. `npm run verify` measures it with Vitest and fails below that. When it fails, write the missing tests: never lower the minimum, exclude code or write tests without assertions just to pass. `main.ts` and `qr.ts` are a recorded exception, see "Agentic workflow".
+
+## Limits
+
+- **Without asking:** commit in the task's branch, and integrate finished work as described in "Worktrees and integration".
+- **Only when the user asks:** push, open a pull request or deploy.
+- **Ask first, even if the task seems to require it:**
+  - running migrations, or deleting or changing data, outside the local development environment;
+  - creating or changing credentials or `.env` files;
+  - adding a dependency or service that is not in the approved plan;
+  - any action with an effect outside this machine, such as sending messages, using paid resources or changing cloud settings.
+- **Never:** commit secrets, or show them in logs and replies.
+
+## Commits
+
+Use Conventional Commits, in English: `feat:`, `fix:`, `docs:`, `refactor:`, `test:` and `chore:`. Example: `fix: keep the country code when pasting a number`.
+
+## Choosing the track
+
+Choose by risk, not only by size. When in doubt, use the full track.
+
+| Track | When | What to do |
+| --- | --- | --- |
+| Trivial | Typo, text or documentation only | Commit directly to `dev` |
+| Light | Small, well-defined change or bug fix, with no effect on a public contract, stored data, permissions or production behavior beyond the fix | No brainstorming, spec or plan. Use a worktree, start with a failing test when there is behavior to test, and run `npm run verify` |
+| Full | Everything else | Superpowers flow, from `superpowers:brainstorming` to the merge, with a spec and a plan |
+
+For a bug in any track, start with `superpowers:systematic-debugging`. If the Superpowers skills are not available, tell the user before continuing.
+
+The sections "Plans and specs", "Worktrees and integration" and "Production" take precedence over the defaults of the skills.
 
 ## Plans and specs
 
-Plans live in `docs/superpowers/plans/` and their specs in `docs/superpowers/specs/`. When a plan is completely implemented, move both the plan and its spec to the `archived/` folder inside each of those directories.
+Plans live in `docs/superpowers/plans/` and their specs in `docs/superpowers/specs/`. Each of those directories has an `archived/` folder for completed work, which is history and not current instructions.
 
-## Worktrees
+Work that has a plan is only finished after the plan and its spec are moved to `archived/`. If anything in the plan is left undone, both stay where they are.
 
-All implementation work on plans, and any other implementation done with superpowers, must happen in a separate git worktree, never in the main checkout. Worktrees live in `.worktrees/` at the project root, which is git-ignored.
+## Worktrees and integration
 
-1. Create the worktree from the local `dev` branch: `git worktree add .worktrees/<name> -b <branch> dev`
-2. Implement the plan there.
-3. When the work is finished, merge the branch into the local `dev` branch.
-4. After the merge, delete the worktree: `git worktree remove .worktrees/<name>`
+Work in the light and full tracks happens in its own git worktree, never in the main checkout. Several tasks may be in progress at the same time, so never touch the worktrees or branches of other tasks.
+
+1. **Start from `dev`.**
+   - If the session is already in a worktree, stay in it, whatever its folder. Create a branch if there is none, and run `git merge dev` before starting, because it may have been created from an older commit.
+   - Otherwise, if there is a spec and a plan, commit them to `dev` first. Then run `git worktree add .worktrees/<name> -b <branch> dev`, even if a native worktree tool is available.
+2. **Install the dependencies** in the worktree with `npm ci`. Without them, the Git hooks may be skipped silently.
+3. **Implement** the work and commit it.
+4. **Archive** the plan and the spec, if there are any, with `git mv`, and commit.
+5. **Bring in the latest work:** run `git merge dev` in the worktree, resolve any conflicts and run `npm run verify`.
+6. **Integrate:** from the main checkout, with `dev` checked out, run `git merge --ff-only <branch>`. If Git refuses because `dev` has moved, go back to step 5. If the main checkout is on another branch, or its local changes get in the way, stop and ask.
+7. **Clean up:** run `git worktree remove .worktrees/<name>` and `git branch -d <branch>`. Never use `--force` or `-D`: if Git refuses, there is work that would be lost. If a tool created the worktree, leave the cleanup to it.
+
+The integration choice is already made: do not show the menu of `superpowers:finishing-a-development-branch`, do not run `git pull`, do not open a pull request and do not push. Several tasks share `dev`, and pushing after each one would waste CI credits.
+
+## Production
+
+`main` is what runs in production. It only changes through a pull request from `dev`, and only when the user asks for a deployment.
+
+1. Run `npm run verify` on `dev`.
+2. Raise the version with `npm version <patch|minor|major> --no-git-tag-version`, move "Não lançado" in `CHANGELOG.md` to that version, and commit.
+3. Push `dev`, never the local `main`, and open the pull request: `gh pr create --base main --head dev`
+4. Wait for CI to pass, and check the preview that Cloudflare builds. Cloudflare publishes `main` without waiting for CI, so never merge while it is failing. Leave the merge to the user, unless they ask for it. Use a merge commit, not squash or rebase, so that the two branches do not diverge.
+5. After the merge, bring `main` back: run `git fetch origin` and `git merge origin/main` on `dev`.
+
+While the pull request is open, push to `dev` only to fix it, because each push runs CI again and changes what will be deployed.
+
+## Agentic workflow
+
+This project follows the practices of the `agentic-workflow` repository. When a rule in this file differs from them on purpose, it is listed here.
+
+- Version: `7c75127`
+- Deviations:
+  - `src/main.ts` and `src/qr.ts` are excluded from the unit test coverage, because only the browser tests cover them today. This is temporary: the logic that does not depend on Alpine must move out of `main.ts` and get unit tests, and then the exclusions are removed.

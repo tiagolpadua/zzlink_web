@@ -41,7 +41,10 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/vite-env.d.ts', 'src/main.ts', 'src/qr.ts'],
+      // main.ts and qr.ts are only covered by the browser tests. This is a temporary deviation from
+      // the coverage rule, recorded in "Agentic workflow" in AGENTS.md. Do not add other files here.
+      exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/main.ts', 'src/qr.ts'],
+      thresholds: { lines: 75 },
     },
   },
 })
