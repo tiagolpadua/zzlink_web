@@ -853,8 +853,11 @@ textarea {
     flex-basis: 172px;
   }
   .zz-phone-input {
-    padding: 0 38px 0 12px;
+    padding: 0 34px 0 11px;
     font-size: 16px;
+  }
+  .zz-clear-btn {
+    right: 5px;
   }
 }
 
