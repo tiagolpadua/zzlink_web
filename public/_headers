@@ -1,3 +1,8 @@
+# Política de segurança. O `vite preview` também envia estes cabeçalhos,
+# para que os testes de navegador rodem sob a mesma política
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
 # Assets com hash no nome são imutáveis — cache de 1 ano
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

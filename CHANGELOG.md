@@ -7,6 +7,52 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.1.0] — 2027-01-01
+
+### Adicionado
+
+- Ícone do app no topo, na aba e na tela inicial do celular, e imagem ao compartilhar o endereço do site.
+- Página própria para endereços inexistentes, que agora respondem 404.
+- Lista de países com setas, Home, End, Enter, Espaço, Esc e Tab.
+- Política de segurança (Content-Security-Policy) que só aceita arquivos do próprio site.
+
+### Corrigido
+
+- Textos e botões com contraste baixo, como "Abrir", "Gerar link" e o código do país na lista.
+- Leitores de tela anunciam o erro junto do campo, o nome do campo de mensagem, o país escolhido, o número de cada item do histórico e quando o link fica pronto.
+- A página e o QR Code cabem em telas de 320px, e o número digitado aparece inteiro.
+- Escolher de novo o país atual não apaga mais o número digitado.
+- Excluir um item do histórico mantém o foco do teclado por perto.
+- O modal do QR Code pode ser rolado em telas baixas, como a do celular deitado.
+- Animações desligadas para quem pede menos movimento no sistema.
+
+- Links de outros países não recebem mais o prefixo `55` do Brasil.
+- Números colados com o código do país (ex.: `+55 11 91234-5678`) não são mais truncados nem geram link para outro número.
+- O país muda sozinho quando o número digitado ou colado começa com `+` ou `00`. Código de país fora da lista mostra um erro em vez de gerar um link errado.
+- Dígitos a mais não são mais cortados em silêncio: o campo mantém o texto e mostra um erro. O mesmo vale para textos em que não dá para saber qual é o número.
+- Editar o começo ou o meio de um número não troca mais o país cedo demais nem move o cursor para o fim.
+- O zero antes do DDD (ex.: `011 91234-5678`) é descartado em vez de cortar o último dígito.
+- Editar ou remover a mensagem descarta o link gerado antes.
+- Esc não tira mais o foco do campo quando não há nada aberto.
+- A lista de países fecha ao clicar em qualquer outro ponto da página.
+- Modal, lista e avisos não piscam mais durante o carregamento.
+- Copiar um link do histórico não marca mais o resultado como "Copiado!".
+- O modal avisa quando não é possível gerar o QR Code.
+- Um item estragado no histórico salvo é descartado sozinho, sem atrapalhar os demais.
+
+### Alterado
+
+- Fontes servidas pelo próprio site, sem chamadas ao Google.
+- QR Code gerado com `qrcode` (npm), carregado só ao abrir o modal, no lugar do QRious (CDN).
+- Testes de navegador com Playwright, executados também no CI.
+- Novo `npm run verify`, que roda todas as verificações, usado também pelo CI.
+- Testes unitários cobrem todo o código, com mínimo de 75% das linhas exigido pelo `npm run verify`.
+- Lint e formatação cobrem todo o projeto, não só `src/`.
+- Alpine.js 3.17 e Vitest 4.1.12, que corrige vulnerabilidades em dependências de desenvolvimento.
+- Documentação atualizada e handoff de design movido para `docs/`.
+
+---
+
 ## [1.0.7] — 2027-01-01
 
 ### Corrigido
@@ -19,6 +65,26 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Guia de deploy integrado ao [README](README.md#deploy); `DEPLOY.md` removido.
 - Pré-requisito de Node.js atualizado para ≥ 22.
 - Bump de versão para `1.0.7` em `package.json` e `package-lock.json`.
+
+---
+
+## [1.0.6] — 2027-01-01
+
+### Alterado
+
+- Bump de versão para `1.0.6`, sem mudanças no site.
+
+---
+
+## [1.0.5] — 2026-06-21
+
+### Adicionado
+
+- Arquivo `robots.txt`.
+
+### Alterado
+
+- Descrição da página (`meta description`) reescrita.
 
 ---
 

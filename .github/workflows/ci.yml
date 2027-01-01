@@ -1,14 +1,15 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   ci:
-    name: Lint, Test & Build
+    name: Verify
     runs-on: ubuntu-latest
 
     steps:
@@ -22,11 +23,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
-      - name: Test
-        run: npm test
-
-      - name: Build
-        run: npm run build
+      - name: Lint, format, unit tests, build and browser tests
+        run: npm run verify

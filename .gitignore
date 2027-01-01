@@ -13,6 +13,17 @@ dist/
 # Coverage reports
 coverage/
 
+# Playwright
+test-results/
+playwright-report/
+
+# Git worktrees
+.worktrees/
+.claude/worktrees/
+
+# Local environment
+.env
+
 # OS
 .DS_Store
 

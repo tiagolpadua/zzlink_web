@@ -1,18 +1,20 @@
 # ZZLink
 
-Gerador de links para o WhatsApp. Digite um número de telefone brasileiro e obtenha um link `wa.me` pronto para copiar, compartilhar ou abrir diretamente no WhatsApp.
+Gerador de links para o WhatsApp. Digite um número de telefone e obtenha um link `wa.me` pronto para copiar, compartilhar ou abrir diretamente no WhatsApp.
 
 **[→ Abrir o ZZLink](https://zapzaplink.pages.dev)**
 
 ## Funcionalidades
 
-- Geração automática do link ao digitar (mínimo 10 dígitos)
-- Prefixo `+55` aplicado automaticamente quando ausente
+- Link gerado ao clicar em "Gerar link" ou pressionar Enter, com mensagem opcional
+- Código do país selecionado aplicado automaticamente, inclusive ao colar números com `+55`
 - Copiar link para o clipboard
 - Abrir diretamente no WhatsApp
 - Compartilhar via Web Share API (mobile)
-- QR Code do link gerado
-- Layout responsivo mobile-first
+- QR Code do link gerado, com download em PNG
+- Histórico dos últimos 20 links, salvo só no navegador
+- Layout responsivo, a partir de 320px
+- Uso completo por teclado e suporte a leitor de tela
 
 ## Stack
 
@@ -20,14 +22,14 @@ Gerador de links para o WhatsApp. Digite um número de telefone brasileiro e obt
 |---|---|
 | Build | [Vite](https://vitejs.dev/) |
 | Linguagem | TypeScript (strict) |
-| Reatividade | [Alpine.js](https://alpinejs.dev/) via CDN |
-| QR Code | [QRCode.js](https://davidshimjs.github.io/qrcodejs/) via CDN |
-| Testes | [Vitest](https://vitest.dev/) |
+| Reatividade | [Alpine.js](https://alpinejs.dev/), na versão para [CSP](https://alpinejs.dev/advanced/csp) |
+| QR Code | [qrcode](https://github.com/soldair/node-qrcode) |
+| Testes | [Vitest](https://vitest.dev/), [Playwright](https://playwright.dev/) e [axe](https://github.com/dequelabs/axe-core) |
 | Linting | ESLint + typescript-eslint + unicorn |
 | Formatação | Prettier |
 | Git hooks | Husky + lint-staged |
 
-Zero dependências de runtime no npm — Alpine.js e QRCode.js são carregados via CDN.
+Alpine.js, `qrcode` e as fontes vêm do npm e entram no build: o site não carrega nada de outros domínios. O `qrcode` é baixado só quando o modal de QR Code abre.
 
 ## Desenvolvimento
 
@@ -42,14 +44,23 @@ npm run dev        # http://localhost:5173
 npm run build          # Verifica tipos (tsc) e gera dist/
 npm run preview        # Serve o build de produção localmente
 
-npm run lint           # ESLint em src/
+npm run lint           # ESLint em todo o projeto
 npm run lint:fix       # ESLint com auto-fix
-npm run format         # Prettier em src/ e index.html
+npm run format         # Prettier em .ts, .css e páginas HTML
 npm run format:check   # Verifica formatação sem alterar arquivos
 
 npm test               # Vitest (execução única)
 npm run test:watch     # Vitest em modo watch
-npm run test:coverage  # Vitest com relatório de cobertura V8
+npm run test:coverage  # Vitest com cobertura V8; falha abaixo de 75% das linhas
+npm run test:e2e       # Playwright contra dist/ (rode o build antes)
+
+npm run verify         # Tudo: lint, formatação, testes com cobertura, build e testes de navegador
+```
+
+Antes do primeiro `test:e2e` ou `verify`, instale o navegador dos testes:
+
+```bash
+npx playwright install chromium
 ```
 
 Para rodar um único arquivo de testes:
@@ -60,7 +71,7 @@ npx vitest run src/phone.test.ts
 
 ### Pré-requisitos
 
-- Node.js ≥ 22
+- Node.js 22.13+ ou 24+
 - npm ≥ 9
 
 ## Estrutura
@@ -68,22 +79,30 @@ npx vitest run src/phone.test.ts
 ```
 zzlink_web/
 ├── src/
-│   ├── main.ts        # Componente Alpine.js — wiring de estado e ações
-│   ├── phone.ts       # Lógica de validação e geração de URL (pura, sem DOM)
-│   ├── qr.ts          # Wrapper do QRCode.js (CDN global)
+│   ├── main.ts        # Entrada: registra o componente e inicia o Alpine.js
+│   ├── zzlink.ts      # Componente: estado e ações da página
+│   ├── countries.ts   # Países e o que muda com cada um
+│   ├── history.ts     # Histórico no localStorage
+│   ├── phone.ts       # Leitura do número, código do país e URL (pura, sem DOM)
+│   ├── qr.ts          # Desenho do QR Code, com o qrcode carregado sob demanda
 │   ├── toast.ts       # Controlador de notificações (puro, sem DOM)
-│   └── style.css      # Tema WhatsApp verde, processado pelo Vite
+│   └── style.css      # Estilos, processados pelo Vite
+├── e2e/               # Testes de navegador (Playwright)
+├── docs/              # Handoff de design, origem das imagens, planos e designs
+├── public/            # Ícones, imagem de compartilhamento, _headers e robots.txt
 ├── index.html         # Markup Alpine.js com x-data="zzlink()"
+├── 404.html           # Página para endereços inexistentes
 ├── vite.config.ts
+├── playwright.config.ts
 ├── tsconfig.app.json  # TypeScript para src/ (noEmit)
 └── tsconfig.node.json # TypeScript para arquivos de config
 ```
 
 ## Como funciona
 
-`window.zzlink` é registrado em `src/main.ts` e referenciado pelo `index.html` via `x-data="zzlink()"`. O Alpine.js (CDN) torna o objeto retornado reativo — sem build step de framework, sem virtual DOM.
+O componente `zzlink` fica em `src/zzlink.ts`, é registrado em `src/main.ts` com `Alpine.data` e é referenciado pelo `index.html` via `x-data="zzlink()"`. O Alpine.js torna o objeto retornado reativo — sem build step de framework, sem virtual DOM.
 
-A lógica de negócio fica exclusivamente em `phone.ts` (funções puras, totalmente testadas). O `main.ts` faz apenas o wiring entre essas funções e o estado reativo do Alpine.
+A leitura dos números fica em `phone.ts` (funções puras, com testes unitários). O `zzlink.ts` liga essas funções ao estado da página. Os testes unitários verificam o componente sem navegador, e os testes em `e2e/` verificam a página inteira no navegador.
 
 ## Deploy
 
@@ -92,12 +111,20 @@ O site é hospedado no [Cloudflare Pages](https://developers.cloudflare.com/page
 - **Produção:** todo push na `main` publica em https://zapzaplink.pages.dev
 - **Preview:** cada Pull Request gera uma URL única, `https://<hash>.zapzaplink.pages.dev`
 
-Antes de subir, verifique o build localmente:
+O Cloudflare publica a `main` sem esperar o CI. Por isso, a `main` só muda por um Pull Request vindo de `dev`, aberto quando for hora de publicar, e o merge só deve ser feito com o CI verde. O trabalho do dia a dia é integrado em `dev`, sem Pull Request.
+
+Antes de subir, verifique localmente:
 
 ```bash
-npm run build      # deve gerar dist/ sem erros
+npm run verify     # as mesmas verificações do CI
 npm run preview    # serve dist/ em http://localhost:4173
 ```
+
+Depois de publicar mudanças em cabeçalhos ou endereços, confira no site:
+
+- um endereço inexistente responde 404;
+- a página inicial traz o cabeçalho `Content-Security-Policy`;
+- a prévia aparece ao compartilhar o endereço no WhatsApp.
 
 ### Configurar o projeto do zero
 
@@ -143,6 +170,12 @@ O certificado TLS/SSL é emitido e renovado automaticamente.
 ### Cache
 
 O Vite gera nomes de arquivo com hash, o que permite cache agressivo. Os headers ficam em [`public/_headers`](public/_headers), que o Vite copia para `dist/` e o Cloudflare Pages lê automaticamente: cache de 1 ano para `/assets/*` e nenhum cache para o `index.html`.
+
+### Segurança
+
+O mesmo `public/_headers` traz a Content-Security-Policy, que só aceita arquivos do próprio site. O `npm run preview` e os testes de navegador usam a mesma política.
+
+O **Web Analytics** do Cloudflare insere um script de outro domínio, que essa política bloqueia. Para usá-lo, acrescente `https://static.cloudflareinsights.com` a `script-src` e `https://cloudflareinsights.com` a `connect-src`.
 
 ### Referências
 

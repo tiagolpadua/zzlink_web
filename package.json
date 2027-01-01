@@ -1,17 +1,24 @@
 {
   "name": "zzlink_web",
-  "version": "1.0.7",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --build && vite build",
     "preview": "vite preview",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
-    "format": "prettier --write src index.html",
-    "format:check": "prettier --check src index.html",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,css}\" index.html 404.html",
+    "format:check": "prettier --check \"**/*.{ts,css}\" index.html 404.html",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "verify": "npm run lint && npm run format:check && npm run test:coverage && npm run build && npm run test:e2e",
     "prepare": "husky"
   },
   "repository": {
@@ -34,23 +41,28 @@
   "homepage": "https://github.com/tiagolpadua/zzlink_web#readme",
   "description": "Gerador de links wa.me para WhatsApp com QR Code",
   "lint-staged": {
-    "src/**/*.ts": [
-      "eslint --fix",
+    "*.ts": [
+      "eslint --fix --max-warnings 0",
       "prettier --write"
     ],
-    "index.html": [
+    "*.css": [
+      "prettier --write"
+    ],
+    "{index,404}.html": [
       "prettier --write"
     ]
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/alpinejs": "^3.17.0",
+    "@types/alpinejs__focus": "^3.13.4",
     "@types/node": "^26.0.0",
     "@types/qrcode": "^1.5.6",
-    "@types/qrcodejs": "^1.0.4",
-    "@vitest/coverage-v8": "^4.1.9",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.5.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.6",
     "eslint-plugin-unicorn": "^68.0.0",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
@@ -59,11 +71,13 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.61.1",
     "vite": "^8.0.16",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
-    "@alpinejs/focus": "^3.15.12",
-    "alpinejs": "^3.15.12",
+    "@alpinejs/csp": "^3.17.6",
+    "@alpinejs/focus": "^3.17.6",
+    "@fontsource-variable/manrope": "^6.0.1",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
     "qrcode": "^1.5.4"
   }
 }

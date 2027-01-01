@@ -1,0 +1,108 @@
+import { readFile } from 'node:fs/promises'
+import { test, expect, type Page } from './test'
+
+const WIDTH = 320
+
+// Lists what goes past the screen or cuts its own text
+function overflows(page: Page): Promise<string[]> {
+  return page.evaluate((width) => {
+    const found: string[] = []
+    if (document.documentElement.scrollWidth > width) found.push('page')
+    for (const element of document.querySelectorAll<HTMLElement>(
+      'header *, button, input, textarea, canvas, .zz-card, .zz-card *, .zz-modal, .zz-modal *',
+    )) {
+      if (!element.checkVisibility() || element instanceof SVGElement) continue
+      const box = element.getBoundingClientRect()
+      const isOutside = box.left < 0 || box.right > width + 0.5
+      const isCut =
+        element.matches('button, .zz-modal, .zz-history-display') &&
+        element.scrollWidth > element.clientWidth
+      if (isOutside || isCut) found.push(element.className || element.tagName)
+    }
+    return [...new Set(found)]
+  }, WIDTH)
+}
+
+async function generate(page: Page): Promise<void> {
+  await page.getByLabel('Número de telefone').fill('11912345678')
+  await page.getByRole('button', { name: 'Gerar link' }).click()
+  await expect(page.locator('.zz-result')).toBeVisible()
+}
+
+test.use({ viewport: { width: WIDTH, height: 640 }, contextOptions: { reducedMotion: 'reduce' } })
+
+test('the page fits at the start and with the country list open', async ({ page }) => {
+  await page.goto('/')
+  expect(await overflows(page)).toEqual([])
+  await page.locator('.zz-country-btn').click()
+  await expect(page.getByRole('option', { name: 'Brasil' })).toBeFocused()
+  expect(await overflows(page)).toEqual([])
+})
+
+test('the page fits with a long message and a full history', async ({ page }) => {
+  await page.addInitScript(() => {
+    const items = Array.from({ length: 20 }, (_, i) => ({
+      id: String(i),
+      link: `https://wa.me/55119123456${String(i + 10)}?text=${'a'.repeat(300)}`,
+      display: `+55 (11) 91234-56${String(i + 10)}`,
+      ts: i,
+    }))
+    localStorage.setItem('zzlink_history', JSON.stringify(items))
+  })
+  await page.goto('/')
+  await expect(page.locator('.zz-history-item')).toHaveCount(20)
+  await page.getByRole('button', { name: 'Adicionar mensagem' }).click()
+  await page.getByLabel('Mensagem', { exact: true }).fill('mensagem '.repeat(55))
+  await generate(page)
+  expect(await overflows(page)).toEqual([])
+})
+
+test('the QR modal fits and the download keeps its size', async ({ page }) => {
+  await page.goto('/')
+  await generate(page)
+  await page.getByRole('button', { name: 'QR Code' }).click()
+  const download = page.getByRole('button', { name: 'Baixar PNG' })
+  await expect(download).toBeEnabled()
+  expect(await overflows(page)).toEqual([])
+  const canvas = await page.locator('#qr-container').boundingBox()
+  expect(canvas?.height).toBe(canvas?.width)
+
+  const event = page.waitForEvent('download')
+  await download.click()
+  const file = await event
+  const png = await readFile(await file.path())
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([240, 240])
+})
+
+for (const width of [320, 360]) {
+  test(`the whole number shows in the field at ${String(width)}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 })
+    await page.goto('/')
+    await generate(page)
+    const hidden = await page
+      .getByLabel('Número de telefone')
+      .evaluate((input) => input.scrollWidth - input.clientWidth)
+    expect(hidden).toBe(0)
+  })
+}
+
+test('the phone stays beside the country at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/')
+  const country = await page.locator('.zz-country-btn').boundingBox()
+  const phone = await page.getByLabel('Número de telefone').boundingBox()
+  expect(phone?.y).toBe(country?.y)
+})
+
+test('the whole QR modal is reachable on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 320 })
+  await page.goto('/')
+  await generate(page)
+  await page.getByRole('button', { name: 'QR Code' }).click()
+  const close = await page.getByRole('button', { name: 'Fechar' }).boundingBox()
+  expect(close?.y).toBeGreaterThanOrEqual(0)
+  const download = page.getByRole('button', { name: 'Baixar PNG' })
+  await expect(download).toBeEnabled()
+  await download.scrollIntoViewIfNeeded()
+  await expect(download).toBeInViewport({ ratio: 1 })
+})
