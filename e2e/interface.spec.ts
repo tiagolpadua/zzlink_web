@@ -20,6 +20,14 @@ test('editing the message discards the old link', async ({ page }) => {
   await expect(page.locator('.zz-result')).toBeHidden()
 })
 
+test('password managers are asked to leave the phone field alone', async ({ page }) => {
+  await page.goto('/')
+  await expect(phone(page)).toHaveAttribute('data-lpignore', 'true') // LastPass
+  await expect(phone(page)).toHaveAttribute('data-1p-ignore') // 1Password
+  await expect(phone(page)).toHaveAttribute('data-bwignore', 'true') // Bitwarden
+  await expect(phone(page)).toHaveAttribute('autocomplete', 'tel')
+})
+
 test('Escape keeps the focus when nothing is open', async ({ page }) => {
   await generate(page)
   await phone(page).focus()

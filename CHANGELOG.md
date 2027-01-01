@@ -7,6 +7,14 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [Não lançado]
+
+### Corrigido
+
+- O campo de telefone pede aos gerenciadores de senhas (LastPass, 1Password e Bitwarden) que não mostrem o ícone deles ali.
+
+---
+
 ## [1.4.1] — 2027-01-01
 
 ### Alterado
