@@ -76,6 +76,17 @@ export function toWaUrl(fullNumber: string, message?: string): string {
   return message?.trim() ? `${base}?text=${encodeURIComponent(message.trim())}` : base
 }
 
+// The reverse of toWaUrl. A saved link may be damaged: what cannot be read comes back empty.
+export function parseWaUrl(link: string): { number: string; message: string } {
+  const [address, ...rest] = link.split('?text=')
+  const number = sanitize(address)
+  try {
+    return { number, message: decodeURIComponent(rest.join('?text=')) }
+  } catch {
+    return { number, message: '' }
+  }
+}
+
 // Applies BR phone mask: (XX) XXXXX-XXXX for mobile (11 digits), (XX) XXXX-XXXX for landline.
 export function maskPhone(raw: string): string {
   const d = sanitize(raw).slice(0, 11)
