@@ -4,7 +4,6 @@ import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import unicorn from 'eslint-plugin-unicorn'
 import prettierConfig from 'eslint-config-prettier'
-import prettierPlugin from 'eslint-plugin-prettier'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -29,24 +28,30 @@ export default tseslint.config(
     },
   },
 
-  // Source files — project-specific rules
+  // Project-specific rules
   {
-    files: ['src/**/*.ts', 'src/**/*.d.ts'],
+    files: ['**/*.ts'],
     rules: {
-      'eqeqeq': ['error', 'always'],
+      eqeqeq: ['error', 'always'],
       'no-console': 'warn',
       'prefer-const': 'error',
 
       // TypeScript
       '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/explicit-function-return-type': ['warn', {
-        allowExpressions: true,
-        allowTypedFunctionExpressions: true,
-      }],
-      '@typescript-eslint/consistent-type-imports': ['error', {
-        prefer: 'type-imports',
-        fixStyle: 'inline-type-imports',
-      }],
+      '@typescript-eslint/explicit-function-return-type': [
+        'warn',
+        {
+          allowExpressions: true,
+          allowTypedFunctionExpressions: true,
+        },
+      ],
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        {
+          prefer: 'type-imports',
+          fixStyle: 'inline-type-imports',
+        },
+      ],
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
 
@@ -74,18 +79,12 @@ export default tseslint.config(
     },
   },
 
-  // Prettier: disable formatting rules that conflict, then enforce via plugin
+  // Turn off the formatting rules that conflict with Prettier, which runs on its own.
   // Must come last so it overrides any formatting rules above
   prettierConfig,
-  {
-    plugins: { prettier: prettierPlugin },
-    rules: {
-      'prettier/prettier': 'error',
-    },
-  },
 
   // Global ignores
   {
-    ignores: ['dist/', 'node_modules/', 'src/**/*.js'],
+    ignores: ['dist/', 'node_modules/', 'playwright-report/', 'test-results/', 'src/**/*.js'],
   },
 )

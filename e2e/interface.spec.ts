@@ -1,6 +1,6 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 
-const phone = (page: Page) => page.getByLabel('Número de telefone')
+const phone = (page: Page): Locator => page.getByLabel('Número de telefone')
 
 async function generate(page: Page): Promise<void> {
   await page.goto('/')
@@ -52,7 +52,8 @@ test('copying from the history does not mark the result as copied', async ({ pag
   await page.locator('.zz-history-item').getByRole('button', { name: 'Copiar' }).click()
   await expect(page.locator('.zz-toast')).toHaveText('Link copiado!')
   // Read once: a retrying assertion would outlast the 1.6 s the wrong label stays up
-  expect((await page.locator('.zz-btn-copy').textContent())?.trim()).toBe('Copiar')
+  const label = await page.locator('.zz-btn-copy').textContent()
+  expect(label?.trim()).toBe('Copiar')
   await page.locator('.zz-btn-copy').click()
   await expect(page.locator('.zz-btn-copy')).toHaveText('Copiado!')
 })

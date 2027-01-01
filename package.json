@@ -1,14 +1,19 @@
 {
   "name": "zzlink_web",
   "version": "1.0.7",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --build && vite build",
     "preview": "vite preview",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
-    "format": "prettier --write src index.html",
-    "format:check": "prettier --check src index.html",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,css}\" index.html",
+    "format:check": "prettier --check \"**/*.{ts,css}\" index.html",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -36,8 +41,11 @@
   "homepage": "https://github.com/tiagolpadua/zzlink_web#readme",
   "description": "Gerador de links wa.me para WhatsApp com QR Code",
   "lint-staged": {
-    "src/**/*.ts": [
-      "eslint --fix",
+    "*.ts": [
+      "eslint --fix --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.css": [
       "prettier --write"
     ],
     "index.html": [
@@ -52,7 +60,6 @@
     "@vitest/coverage-v8": "^4.1.9",
     "eslint": "^10.5.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.6",
     "eslint-plugin-unicorn": "^68.0.0",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",

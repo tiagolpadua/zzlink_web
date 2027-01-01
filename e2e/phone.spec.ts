@@ -1,10 +1,11 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 
-const phone = (page: Page) => page.getByLabel('Número de telefone')
-const country = (page: Page) => page.locator('.zz-country-btn')
-const link = (page: Page) => page.locator('.zz-result-link')
-const error = (page: Page) => page.locator('.zz-error')
-const generate = (page: Page) => page.getByRole('button', { name: 'Gerar link' }).click()
+const phone = (page: Page): Locator => page.getByLabel('Número de telefone')
+const country = (page: Page): Locator => page.locator('.zz-country-btn')
+const link = (page: Page): Locator => page.locator('.zz-result-link')
+const error = (page: Page): Locator => page.locator('.zz-error')
+const generate = (page: Page): Promise<void> =>
+  page.getByRole('button', { name: 'Gerar link' }).click()
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -87,6 +88,8 @@ async function moveCaret(page: Page, position: number): Promise<void> {
 }
 
 async function paste(page: Page, text: string): Promise<void> {
+  // The only way to insert text at the caret, as a paste does, without the shared clipboard
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
   await page.evaluate((value) => document.execCommand('insertText', false, value), text)
 }
 

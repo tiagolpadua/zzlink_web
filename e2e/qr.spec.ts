@@ -1,9 +1,9 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 
 const ERROR = 'Não foi possível gerar o QR Code.'
-const download = (page: Page) => page.getByRole('button', { name: 'Baixar PNG' })
-const open = (page: Page) => page.getByRole('button', { name: 'QR Code' }).click()
-const pixels = (page: Page) =>
+const download = (page: Page): Locator => page.getByRole('button', { name: 'Baixar PNG' })
+const open = (page: Page): Promise<void> => page.getByRole('button', { name: 'QR Code' }).click()
+const pixels = (page: Page): Promise<string> =>
   page.locator('#qr-container').evaluate((c) => (c as HTMLCanvasElement).toDataURL())
 
 async function generate(page: Page, number = '11912345678'): Promise<void> {
@@ -23,7 +23,8 @@ test('draws the QR code and downloads it', async ({ page }) => {
   expect(await pixels(page)).not.toBe(blank)
   const event = page.waitForEvent('download')
   await download(page).click()
-  expect((await event).suggestedFilename()).toBe('zzlink-qr.png')
+  const file = await event
+  expect(file.suggestedFilename()).toBe('zzlink-qr.png')
 })
 
 test('warns when the library does not load', async ({ page }) => {
@@ -49,12 +50,9 @@ test('warns when the link does not fit and recovers on the next link', async ({ 
 })
 
 test('closing while loading never shows the previous QR code', async ({ page }) => {
-  let release = (): void => undefined
-  const gate = new Promise<void>((resolve) => {
-    release = resolve
-  })
+  const gate = Promise.withResolvers<unknown>()
   await page.route('**/assets/*.js', async (route) => {
-    await gate
+    await gate.promise
     await route.continue()
   })
   await generate(page, '11912345678')
@@ -63,8 +61,9 @@ test('closing while loading never shows the previous QR code', async ({ page }) 
   await expect(download(page)).toBeDisabled()
   await page.keyboard.press('Escape')
   const loaded = page.waitForResponse('**/assets/*.js')
-  release()
-  await (await loaded).finished()
+  gate.resolve(null)
+  const response = await loaded
+  await response.finished()
   await page.waitForTimeout(300)
   expect(await pixels(page)).toBe(blank)
 
