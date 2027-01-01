@@ -33,7 +33,8 @@ async function fillHistory(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const items = Array.from({ length: 20 }, (_, i) => ({
       id: String(i),
-      link: `https://wa.me/55119123456${String(i + 10)}?text=${'a'.repeat(300)}`,
+      // The last one has no message
+      link: `https://wa.me/55119123456${String(i + 10)}${i < 19 ? `?text=${'a'.repeat(300)}` : ''}`,
       display: `+55 (11) 91234-56${String(i + 10)}`,
       ts: i,
     }))
@@ -75,6 +76,25 @@ test('reloading the last recent link shows the result', async ({ page }) => {
   expect(result?.y).toBeGreaterThanOrEqual(header?.height ?? Infinity)
   await expect(page.locator('.zz-result-header')).toBeInViewport({ ratio: 1 })
   expect(await overflows(page)).toEqual([])
+})
+
+test('closing the message field does not push the result under the header', async ({ page }) => {
+  await fillHistory(page)
+  await page.goto('/')
+  // Older Safari does not correct the scroll when something above changes its height
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('overflow-anchor', 'none')
+    document.body.style.setProperty('overflow-anchor', 'none')
+  })
+  const recent = page.getByRole('button', { name: /^Recarregar/ })
+  await recent.first().click()
+  await expect(page.locator('.zz-textarea')).toBeVisible()
+  await recent.last().click()
+  await expect(page.locator('.zz-textarea')).toBeHidden()
+  await expect(page.locator('#result')).toBeFocused()
+  const header = await page.locator('.zz-header').boundingBox()
+  const result = await page.locator('#result').boundingBox()
+  expect(result?.y).toBeGreaterThanOrEqual(header?.height ?? Infinity)
 })
 
 test('the QR modal fits and the download keeps its size', async ({ page }) => {
