@@ -83,6 +83,7 @@
                 @keydown="onCountryKey($event)"
                 class="zz-dropdown"
                 role="listbox"
+                tabindex="-1"
                 aria-label="País"
               >
                 <template x-for="(c, i) in countries" :key="c.code">
