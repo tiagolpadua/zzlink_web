@@ -7,6 +7,14 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [Não lançado]
+
+### Alterado
+
+- A descrição do site, mostrada em buscadores e redes sociais, diz que ele é instalável e não tem anúncios nem cookies de rastreio.
+
+---
+
 ## [1.4.0] — 2027-01-01
 
 ### Adicionado

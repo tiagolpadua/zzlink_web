@@ -2,7 +2,7 @@
   "id": "/",
   "name": "ZZLink",
   "short_name": "ZZLink",
-  "description": "Crie links wa.me para WhatsApp com número, mensagem opcional e QR Code pronto para compartilhar em segundos.",
+  "description": "Link para WhatsApp com mensagem e QR Code em segundos. Sem anúncios nem cookies de rastreio.",
   "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",
