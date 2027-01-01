@@ -72,3 +72,23 @@ test('the QR modal fits and the download keeps its size', async ({ page }) => {
   const png = await readFile(await file.path())
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([240, 240])
 })
+
+for (const width of [320, 360]) {
+  test(`the whole number shows in the field at ${String(width)}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 })
+    await page.goto('/')
+    await generate(page)
+    const hidden = await page
+      .getByLabel('Número de telefone')
+      .evaluate((input) => input.scrollWidth - input.clientWidth)
+    expect(hidden).toBe(0)
+  })
+}
+
+test('the phone stays beside the country at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/')
+  const country = await page.locator('.zz-country-btn').boundingBox()
+  const phone = await page.getByLabel('Número de telefone').boundingBox()
+  expect(phone?.y).toBe(country?.y)
+})

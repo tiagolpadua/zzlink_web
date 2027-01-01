@@ -843,6 +843,21 @@ textarea {
   }
 }
 
+/* A whole phone number needs about 172px: it goes below the country when that is missing */
+@media (max-width: 400px) {
+  .zz-input-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .zz-phone-wrap {
+    flex-basis: 172px;
+  }
+  .zz-phone-input {
+    padding: 0 38px 0 12px;
+    font-size: 16px;
+  }
+}
+
 /* ── Reduced motion ──────────────────────────────────────────────────────── */
 /* !important also overrides the transitions that Alpine sets on the elements */
 @media (prefers-reduced-motion: reduce) {
