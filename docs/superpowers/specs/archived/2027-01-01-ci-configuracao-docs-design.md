@@ -1,6 +1,6 @@
 # Entrega 2: CI, configuração e documentação
 
-Data: 2027-01-01. Base: commit `1187edc`. Origem: [REVIEW.md](../../../REVIEW.md).
+Data: 2027-01-01. Base: commit `1187edc`. Origem: [REVIEW.md](../../../../REVIEW.md).
 Status: aprovado em 2027-01-01.
 
 ## Intenção

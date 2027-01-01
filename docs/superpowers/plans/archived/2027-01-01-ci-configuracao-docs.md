@@ -8,7 +8,7 @@
 
 **Tech Stack:** Vite 8, TypeScript 6, ESLint 10, Prettier 3, Vitest 4, Playwright 1.66, Alpine.js 3, GitHub Actions.
 
-**Spec:** [2027-01-01-ci-configuracao-docs-design.md](../specs/2027-01-01-ci-configuracao-docs-design.md)
+**Spec:** [2027-01-01-ci-configuracao-docs-design.md](../../specs/archived/2027-01-01-ci-configuracao-docs-design.md)
 
 ## Global Constraints
 

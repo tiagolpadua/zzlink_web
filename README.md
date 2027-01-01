@@ -1,17 +1,18 @@
 # ZZLink
 
-Gerador de links para o WhatsApp. Digite um número de telefone brasileiro e obtenha um link `wa.me` pronto para copiar, compartilhar ou abrir diretamente no WhatsApp.
+Gerador de links para o WhatsApp. Digite um número de telefone e obtenha um link `wa.me` pronto para copiar, compartilhar ou abrir diretamente no WhatsApp.
 
 **[→ Abrir o ZZLink](https://zapzaplink.pages.dev)**
 
 ## Funcionalidades
 
-- Geração automática do link ao digitar (mínimo 10 dígitos)
+- Link gerado ao clicar em "Gerar link" ou pressionar Enter, com mensagem opcional
 - Código do país selecionado aplicado automaticamente, inclusive ao colar números com `+55`
 - Copiar link para o clipboard
 - Abrir diretamente no WhatsApp
 - Compartilhar via Web Share API (mobile)
-- QR Code do link gerado
+- QR Code do link gerado, com download em PNG
+- Histórico dos últimos 20 links, salvo só no navegador
 - Layout responsivo mobile-first
 
 ## Stack
@@ -20,14 +21,14 @@ Gerador de links para o WhatsApp. Digite um número de telefone brasileiro e obt
 |---|---|
 | Build | [Vite](https://vitejs.dev/) |
 | Linguagem | TypeScript (strict) |
-| Reatividade | [Alpine.js](https://alpinejs.dev/) via CDN |
-| QR Code | [QRCode.js](https://davidshimjs.github.io/qrcodejs/) via CDN |
-| Testes | [Vitest](https://vitest.dev/) |
+| Reatividade | [Alpine.js](https://alpinejs.dev/) |
+| QR Code | [qrcode](https://github.com/soldair/node-qrcode) |
+| Testes | [Vitest](https://vitest.dev/) e [Playwright](https://playwright.dev/) |
 | Linting | ESLint + typescript-eslint + unicorn |
 | Formatação | Prettier |
 | Git hooks | Husky + lint-staged |
 
-Zero dependências de runtime no npm — Alpine.js e QRCode.js são carregados via CDN.
+Alpine.js e `qrcode` vêm do npm e entram no build. O `qrcode` é baixado só quando o modal de QR Code abre.
 
 ## Desenvolvimento
 
@@ -42,9 +43,9 @@ npm run dev        # http://localhost:5173
 npm run build          # Verifica tipos (tsc) e gera dist/
 npm run preview        # Serve o build de produção localmente
 
-npm run lint           # ESLint em src/
+npm run lint           # ESLint em todo o projeto
 npm run lint:fix       # ESLint com auto-fix
-npm run format         # Prettier em src/ e index.html
+npm run format         # Prettier em .ts, .css e index.html
 npm run format:check   # Verifica formatação sem alterar arquivos
 
 npm test               # Vitest (execução única)
@@ -55,6 +56,12 @@ npm run test:e2e       # Playwright contra dist/ (rode o build antes)
 npm run verify         # Tudo: lint, formatação, testes, build e testes de navegador
 ```
 
+Antes do primeiro `test:e2e` ou `verify`, instale o navegador dos testes:
+
+```bash
+npx playwright install chromium
+```
+
 Para rodar um único arquivo de testes:
 
 ```bash
@@ -63,7 +70,7 @@ npx vitest run src/phone.test.ts
 
 ### Pré-requisitos
 
-- Node.js ≥ 22
+- Node.js 22.13+ ou 24+
 - npm ≥ 9
 
 ## Estrutura
@@ -72,21 +79,24 @@ npx vitest run src/phone.test.ts
 zzlink_web/
 ├── src/
 │   ├── main.ts        # Componente Alpine.js — wiring de estado e ações
-│   ├── phone.ts       # Lógica de validação e geração de URL (pura, sem DOM)
-│   ├── qr.ts          # Wrapper do QRCode.js (CDN global)
+│   ├── phone.ts       # Leitura do número, código do país e URL (pura, sem DOM)
+│   ├── qr.ts          # Desenho do QR Code, com o qrcode carregado sob demanda
 │   ├── toast.ts       # Controlador de notificações (puro, sem DOM)
-│   └── style.css      # Tema WhatsApp verde, processado pelo Vite
+│   └── style.css      # Estilos, processados pelo Vite
+├── e2e/               # Testes de navegador (Playwright)
+├── docs/              # Handoff de design, planos e designs
 ├── index.html         # Markup Alpine.js com x-data="zzlink()"
 ├── vite.config.ts
+├── playwright.config.ts
 ├── tsconfig.app.json  # TypeScript para src/ (noEmit)
 └── tsconfig.node.json # TypeScript para arquivos de config
 ```
 
 ## Como funciona
 
-`window.zzlink` é registrado em `src/main.ts` e referenciado pelo `index.html` via `x-data="zzlink()"`. O Alpine.js (CDN) torna o objeto retornado reativo — sem build step de framework, sem virtual DOM.
+`window.zzlink` é registrado em `src/main.ts` e referenciado pelo `index.html` via `x-data="zzlink()"`. O Alpine.js torna o objeto retornado reativo — sem build step de framework, sem virtual DOM.
 
-A lógica de negócio fica exclusivamente em `phone.ts` (funções puras, totalmente testadas). O `main.ts` faz apenas o wiring entre essas funções e o estado reativo do Alpine.
+A leitura dos números fica em `phone.ts` (funções puras, com testes unitários). O `main.ts` liga essas funções ao estado reativo do Alpine, e os testes em `e2e/` verificam essa ligação no navegador.
 
 ## Deploy
 
@@ -95,10 +105,12 @@ O site é hospedado no [Cloudflare Pages](https://developers.cloudflare.com/page
 - **Produção:** todo push na `main` publica em https://zapzaplink.pages.dev
 - **Preview:** cada Pull Request gera uma URL única, `https://<hash>.zapzaplink.pages.dev`
 
-Antes de subir, verifique o build localmente:
+O Cloudflare publica a `main` sem esperar o CI. Por isso, prefira trabalhar por Pull Request e só fazer o merge com o CI verde.
+
+Antes de subir, verifique localmente:
 
 ```bash
-npm run build      # deve gerar dist/ sem erros
+npm run verify     # as mesmas verificações do CI
 npm run preview    # serve dist/ em http://localhost:4173
 ```
 

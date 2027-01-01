@@ -28,6 +28,10 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 - QR Code gerado com `qrcode` (npm), carregado só ao abrir o modal, no lugar do QRious (CDN).
 - Testes de navegador com Playwright, executados também no CI.
+- Novo `npm run verify`, que roda todas as verificações, usado também pelo CI.
+- Lint e formatação cobrem todo o projeto, não só `src/`.
+- Alpine.js 3.17 e Vitest 4.1.12, que corrige vulnerabilidades em dependências de desenvolvimento.
+- Documentação atualizada e handoff de design movido para `docs/`.
 
 ---
 
@@ -43,6 +47,26 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Guia de deploy integrado ao [README](README.md#deploy); `DEPLOY.md` removido.
 - Pré-requisito de Node.js atualizado para ≥ 22.
 - Bump de versão para `1.0.7` em `package.json` e `package-lock.json`.
+
+---
+
+## [1.0.6] — 2027-01-01
+
+### Alterado
+
+- Bump de versão para `1.0.6`, sem mudanças no site.
+
+---
+
+## [1.0.5] — 2026-06-21
+
+### Adicionado
+
+- Arquivo `robots.txt`.
+
+### Alterado
+
+- Descrição da página (`meta description`) reescrita.
 
 ---
 
