@@ -832,3 +832,14 @@ textarea {
     margin-top: 16px;
   }
 }
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
+/* !important also overrides the transitions that Alpine sets on the elements */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

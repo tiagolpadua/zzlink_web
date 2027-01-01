@@ -23,7 +23,9 @@ async function expectNoViolations(page: Page): Promise<void> {
     await Promise.allSettled(finite.map((animation) => animation.finished))
   })
   expect(await lowContrastTexts(page)).toEqual([])
-  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
   const found = violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`))
   expect(found).toEqual([])
 }
@@ -79,4 +81,44 @@ test.describe('no violations', () => {
     await expect(page.getByRole('button', { name: 'Baixar PNG' })).toBeEnabled()
     await expectNoViolations(page)
   })
+})
+
+test('the error belongs to the phone field', async ({ page }) => {
+  await expect(phone(page)).toHaveAttribute('aria-invalid', 'false')
+  await expect(phone(page)).toHaveAccessibleDescription('')
+  await generate(page)
+  await expect(phone(page)).toHaveAttribute('aria-invalid', 'true')
+  await expect(phone(page)).toHaveAccessibleDescription(
+    'Número incompleto. Confira o DDD e o número.',
+  )
+  await phone(page).fill('11')
+  await expect(phone(page)).toHaveAttribute('aria-invalid', 'false')
+  await expect(phone(page)).toHaveAccessibleDescription('')
+})
+
+test('the message has a label', async ({ page }) => {
+  const toggle = page.locator('.zz-msg-toggle')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await page.getByLabel('Mensagem', { exact: true }).fill('Oi')
+})
+
+test('history buttons name their number', async ({ page }) => {
+  await createLink(page)
+  const item = page.locator('.zz-history-item')
+  await expect(
+    item.getByRole('button', { name: 'Copiar link de +55 (11) 91234-5678' }),
+  ).toBeVisible()
+  await item.getByRole('button', { name: 'Excluir link de +55 (11) 91234-5678' }).click()
+  await expect(item).toHaveCount(0)
+})
+
+test('reduced motion turns animations off', async ({ page }) => {
+  const animation = (): Promise<string> =>
+    page.locator('.zz-result-pulse').evaluate((e) => getComputedStyle(e).animationName)
+  await createLink(page)
+  expect(await animation()).toBe('zzPulse')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await animation()).toBe('none')
 })
