@@ -8,6 +8,7 @@ Gerador de links para o WhatsApp. Digite um número de telefone e obtenha um lin
 
 - Link gerado ao clicar em "Gerar link" ou pressionar Enter, com mensagem opcional
 - Código do país selecionado aplicado automaticamente, inclusive ao colar números com `+55`
+- Cursor já no campo do telefone ao abrir no computador
 - Copiar link para o clipboard
 - Abrir diretamente no WhatsApp
 - Compartilhar via Web Share API (mobile)

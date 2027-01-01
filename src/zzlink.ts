@@ -96,6 +96,14 @@ function showAndFocus(selector: string): void {
   })
 }
 
+// Saves a click on computers. On touch screens the keyboard would cover the page.
+function focusPhoneAtStart(): void {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  const focused = document.activeElement
+  if (focused && focused !== document.body) return
+  document.querySelector<HTMLElement>('#phone')?.focus({ preventScroll: true })
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export function createZzlink(): ZZLinkState {
@@ -173,6 +181,8 @@ export function createZzlink(): ZZLinkState {
         this.closeCountries(true)
         this.showQr = false
       })
+
+      focusPhoneAtStart()
     },
 
     selectedCountry(this: ZZLinkData): Country {

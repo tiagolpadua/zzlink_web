@@ -9,6 +9,21 @@ async function generate(page: Page): Promise<void> {
   await expect(page.locator('.zz-result')).toBeVisible()
 }
 
+test('the phone has the focus at the start', async ({ page }) => {
+  await page.goto('/')
+  await expect(phone(page)).toBeFocused()
+})
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test('nothing has the focus at the start', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.zz-version')).toHaveText(/^v\d/) // Alpine has started
+    await expect(phone(page)).not.toBeFocused()
+  })
+})
+
 test('editing the message discards the old link', async ({ page }) => {
   await generate(page)
   await page.getByRole('button', { name: 'Adicionar mensagem' }).click()

@@ -36,6 +36,8 @@ interface FakePage {
   phone: FakeTarget
   writeText: ReturnType<typeof vi.fn>
   open: ReturnType<typeof vi.fn>
+  hasMouse: boolean
+  activeElement: unknown
 }
 
 const newPage = (): FakePage => ({
@@ -50,6 +52,8 @@ const newPage = (): FakePage => ({
   phone: target(),
   writeText: vi.fn(() => Promise.resolve()),
   open: vi.fn(),
+  hasMouse: false,
+  activeElement: null,
 })
 const page = newPage()
 
@@ -110,6 +114,10 @@ beforeEach(() => {
     setItem: (key: string, value: string) => page.store.set(key, value),
   })
   vi.stubGlobal('document', {
+    body: null,
+    get activeElement() {
+      return page.activeElement
+    },
     querySelector: (selector: string) =>
       ({
         '#country-trigger': page.trigger,
@@ -124,12 +132,35 @@ beforeEach(() => {
     },
   })
   vi.stubGlobal('navigator', { clipboard: { writeText: page.writeText } })
-  vi.stubGlobal('window', { open: page.open })
+  vi.stubGlobal('window', {
+    open: page.open,
+    matchMedia: () => ({ matches: page.hasMouse }),
+  })
 })
 
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+})
+
+describe('the focus at the start', () => {
+  it('goes to the phone when there is a mouse', () => {
+    page.hasMouse = true
+    start()
+    expect(page.phone.focus).toHaveBeenCalledWith({ preventScroll: true })
+  })
+
+  it('stays away on touch screens, where the keyboard would cover the page', () => {
+    start()
+    expect(page.phone.focus).not.toHaveBeenCalled()
+  })
+
+  it('stays where the user has already put it', () => {
+    page.hasMouse = true
+    page.activeElement = page.trigger
+    start()
+    expect(page.phone.focus).not.toHaveBeenCalled()
+  })
 })
 
 describe('typing a number', () => {

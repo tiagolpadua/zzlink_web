@@ -7,6 +7,14 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [Não lançado]
+
+### Adicionado
+
+- No computador, o cursor já começa no campo do telefone.
+
+---
+
 ## [1.4.1] — 2027-01-01
 
 ### Alterado
