@@ -15,7 +15,7 @@ test('has an icon and a sharing preview', async ({ page, request }) => {
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', SITE)
   expect(await content(page, 'meta[property="og:url"]')).toBe(SITE)
   expect(await content(page, 'meta[property="og:image"]')).toBe(`${SITE}og.png`)
-  expect(await content(page, 'meta[name="description"]')).toContain('número')
+  expect(await content(page, 'meta[name="description"]')).toContain('Instalável')
 
   const image = await request.get('/og.png')
   const png = await image.body()
