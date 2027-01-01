@@ -23,6 +23,9 @@ npm run format:check # Prettier check (no writes)
 npm test             # Vitest single run
 npm run test:watch   # Vitest in watch mode
 npm run test:coverage # Vitest with V8 coverage
+npm run test:e2e     # Playwright against dist/ (build first)
+
+npm run verify       # Everything: lint, format check, unit tests, build, browser tests
 
 # Run a single test file
 npx vitest run src/phone.test.ts

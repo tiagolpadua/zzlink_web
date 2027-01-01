@@ -50,6 +50,9 @@ npm run format:check   # Verifica formatação sem alterar arquivos
 npm test               # Vitest (execução única)
 npm run test:watch     # Vitest em modo watch
 npm run test:coverage  # Vitest com relatório de cobertura V8
+npm run test:e2e       # Playwright contra dist/ (rode o build antes)
+
+npm run verify         # Tudo: lint, formatação, testes, build e testes de navegador
 ```
 
 Para rodar um único arquivo de testes:

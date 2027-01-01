@@ -6,7 +6,7 @@ Revisão original em 2027-01-01, sobre o commit `dce68fb` (v1.0.7). Atualizada n
 |---|---|
 | Lint, build | ✅ Passam |
 | Testes | ✅ 66 unitários e 32 de navegador passam |
-| `format:check` | ❌ Falha em `src/style.css` (não roda no CI) |
+| `format:check` | ✅ Passa, mas não roda no CI |
 | `npm audit` | ⚠️ 3 moderadas, todas do Vitest (só desenvolvimento) |
 
 ## Entrega 2: CI, configuração e documentação
@@ -29,7 +29,6 @@ Revisão original em 2027-01-01, sobre o commit `dce68fb` (v1.0.7). Atualizada n
 - `README.md` e `CLAUDE.md` dizem que o Alpine e o QRCode.js vêm de CDN e que não há dependências de runtime. Os dois pacotes em uso, `alpinejs` e `qrcode`, vêm do npm.
 - O README promete geração automática ao digitar, mas é preciso clicar em "Gerar link".
 - O `CLAUDE.md` cita `AlpineThis` e `--green`, que não existem.
-- Nenhum dos dois menciona os testes de navegador (`npm run test:e2e`, que exige o build antes).
 - Faltam as versões 1.0.5 e 1.0.6 no changelog.
 
 ## Entrega 3: acessibilidade, segurança e SEO
