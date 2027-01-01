@@ -1,6 +1,7 @@
 import { type Page } from './test'
 
 // Lists every visible text whose contrast is below 4.5:1, as "text ratio".
+// It does not read typed values, opacity, filters or disabled controls.
 // Each text is compared with the worst colour behind it, including gradient stops and
 // translucent layers, which axe cannot measure.
 export function lowContrastTexts(page: Page): Promise<string[]> {

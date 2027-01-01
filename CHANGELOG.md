@@ -19,8 +19,11 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Corrigido
 
 - Textos e botões com contraste baixo, como "Abrir", "Gerar link" e o código do país na lista.
-- Leitores de tela anunciam o erro junto do campo, o nome do campo de mensagem, o país escolhido e o número de cada item do histórico.
+- Leitores de tela anunciam o erro junto do campo, o nome do campo de mensagem, o país escolhido, o número de cada item do histórico e quando o link fica pronto.
 - A página e o QR Code cabem em telas de 320px, e o número digitado aparece inteiro.
+- Escolher de novo o país atual não apaga mais o número digitado.
+- Excluir um item do histórico mantém o foco do teclado por perto.
+- O modal do QR Code pode ser rolado em telas baixas, como a do celular deitado.
 - Animações desligadas para quem pede menos movimento no sistema.
 
 - Links de outros países não recebem mais o prefixo `55` do Brasil.

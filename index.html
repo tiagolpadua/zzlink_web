@@ -214,6 +214,13 @@
             Gerar link
           </button>
 
+          <!-- Always on the page: screen readers only announce changes to an existing region -->
+          <p
+            class="zz-sr-only"
+            role="status"
+            x-text="result ? 'Link pronto para ' + result.display : ''"
+          ></p>
+
           <!-- Result box -->
           <div x-cloak x-show="result" x-transition class="zz-result">
             <div class="zz-result-header">
@@ -348,7 +355,7 @@
         <!-- History card -->
         <aside class="zz-card zz-card-history">
           <div class="zz-history-header">
-            <h2 class="zz-h2">Links recentes</h2>
+            <h2 id="history-title" class="zz-h2" tabindex="-1">Links recentes</h2>
             <button
               x-cloak
               x-show="history.length > 0"

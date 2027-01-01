@@ -35,3 +35,28 @@ test('rare states work under the policy', async ({ page }) => {
   await page.getByRole('button', { name: 'Excluir' }).click()
   await expect(page.getByText('Nenhum link ainda')).toBeVisible()
 })
+
+test('the remaining buttons work under the policy', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.open = (url): null => {
+      document.title = String(url)
+      return null
+    }
+    navigator.share = (data): Promise<void> => {
+      document.title = `shared ${data?.url ?? ''}`
+      return Promise.resolve()
+    }
+  })
+  await page.goto('/')
+  await page.getByLabel('Número de telefone').fill('11912345678')
+  await page.getByRole('button', { name: 'Gerar link' }).click()
+  await page.getByRole('button', { name: 'Abrir' }).click()
+  await expect(page).toHaveTitle('https://wa.me/5511912345678')
+  await page.getByRole('button', { name: 'Compartilhar' }).click()
+  await expect(page).toHaveTitle('shared https://wa.me/5511912345678')
+  await page.getByRole('button', { name: 'QR Code' }).click()
+  await page.locator('.zz-modal-overlay').click({ position: { x: 5, y: 5 } })
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.locator('.zz-history-clear').click()
+  await expect(page.getByText('Nenhum link ainda')).toBeVisible()
+})

@@ -15,7 +15,8 @@ function overflows(page: Page): Promise<string[]> {
       const box = element.getBoundingClientRect()
       const isOutside = box.left < 0 || box.right > width + 0.5
       const isCut =
-        element.matches('button, .zz-modal') && element.scrollWidth > element.clientWidth
+        element.matches('button, .zz-modal, .zz-history-display') &&
+        element.scrollWidth > element.clientWidth
       if (isOutside || isCut) found.push(element.className || element.tagName)
     }
     return [...new Set(found)]
@@ -91,4 +92,17 @@ test('the phone stays beside the country at 360px', async ({ page }) => {
   const country = await page.locator('.zz-country-btn').boundingBox()
   const phone = await page.getByLabel('Número de telefone').boundingBox()
   expect(phone?.y).toBe(country?.y)
+})
+
+test('the whole QR modal is reachable on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 320 })
+  await page.goto('/')
+  await generate(page)
+  await page.getByRole('button', { name: 'QR Code' }).click()
+  const close = await page.getByRole('button', { name: 'Fechar' }).boundingBox()
+  expect(close?.y).toBeGreaterThanOrEqual(0)
+  const download = page.getByRole('button', { name: 'Baixar PNG' })
+  await expect(download).toBeEnabled()
+  await download.scrollIntoViewIfNeeded()
+  await expect(download).toBeInViewport({ ratio: 1 })
 })

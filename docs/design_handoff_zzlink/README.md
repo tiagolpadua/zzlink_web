@@ -20,7 +20,7 @@ O site difere deste documento nos pontos abaixo, por contraste (mínimo de 4,5:1
 Onde houver conflito, vale esta lista:
 
 - **Texto suave / placeholder**: `#697870` no lugar de `#9AA7A0`; `#5C6B62` no texto de
-  exemplo dos campos, no DDI da lista e no subtítulo do topo.
+  exemplo dos campos, no DDI da lista, no subtítulo do topo e na segunda linha do histórico.
 - **"Abrir"**: `#0E875C`, hover `#0B6B4A`. **"Copiado!"**: `#0B6B4A`.
 - **"Gerar link" e "Baixar PNG"**: `linear-gradient(160deg,#0E875C,#0B6B4A)`.
 - **Erro no aviso**: texto `#B92323` sobre `#FCE9E9`.

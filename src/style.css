@@ -680,7 +680,7 @@ textarea {
 }
 .zz-history-sub {
   font-size: 11.5px;
-  color: #697870;
+  color: #5c6b62;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -750,8 +750,7 @@ textarea {
   background: rgba(15, 30, 24, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: auto;
   padding: 24px;
   animation: zzFade 0.18s ease;
 }
@@ -759,6 +758,8 @@ textarea {
 .zz-modal {
   width: 340px;
   max-width: 100%;
+  /* Centres like the flex alignment would, but lets a short screen scroll to the top */
+  margin: auto;
   background: #fff;
   border-radius: 22px;
   padding: 26px;
@@ -830,6 +831,16 @@ textarea {
   margin-bottom: 0;
 }
 
+/* ── Screen readers only ─────────────────────────────────────────────────── */
+.zz-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ── Alpine cloak ────────────────────────────────────────────────────────── */
 [x-cloak] {
   display: none !important;
@@ -866,6 +877,9 @@ textarea {
   }
   .zz-clear-btn {
     right: 5px;
+  }
+  .zz-history-display {
+    white-space: normal;
   }
 }
 

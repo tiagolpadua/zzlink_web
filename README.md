@@ -14,7 +14,7 @@ Gerador de links para o WhatsApp. Digite um número de telefone e obtenha um lin
 - QR Code do link gerado, com download em PNG
 - Histórico dos últimos 20 links, salvo só no navegador
 - Layout responsivo, a partir de 320px
-- Uso completo por teclado e leitor de tela
+- Uso completo por teclado e suporte a leitor de tela
 
 ## Stack
 

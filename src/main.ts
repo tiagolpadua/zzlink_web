@@ -111,6 +111,14 @@ const countryOptions = (): HTMLElement[] => [
   ...document.querySelectorAll<HTMLElement>('.zz-dropdown-item'),
 ]
 
+// The button that had the focus is gone: move on to the item that took its place, or to the
+// title when the list is empty, so that the keyboard does not go back to the top of the page
+function focusHistory(index: number): void {
+  const buttons = document.querySelectorAll<HTMLElement>('.zz-history-item .zz-icon-btn--danger')
+  const target = buttons[index] ?? document.querySelector<HTMLElement>('#history-title')
+  target.focus()
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 
 Alpine.data('zzlink', (): ZZLinkState => {
@@ -300,8 +308,9 @@ Alpine.data('zzlink', (): ZZLinkState => {
     },
 
     selectCountry(this: ZZLinkData, idx: number): void {
-      this.countryIdx = idx
       this.closeCountries(true)
+      if (idx === this.countryIdx) return
+      this.countryIdx = idx
       this.rawPhone = ''
       this.pendingText = ''
       this.result = null
@@ -398,6 +407,9 @@ Alpine.data('zzlink', (): ZZLinkState => {
 
     clearHistory(this: ZZLinkData): void {
       this.history = []
+      void this.$nextTick(() => {
+        focusHistory(-1)
+      })
       try {
         localStorage.setItem(HISTORY_KEY, '[]')
       } catch {
@@ -406,7 +418,11 @@ Alpine.data('zzlink', (): ZZLinkState => {
     },
 
     deleteHistoryItem(this: ZZLinkData, id: string): void {
+      const index = this.history.findIndex((h) => h.id === id)
       this.history = this.history.filter((h) => h.id !== id)
+      void this.$nextTick(() => {
+        focusHistory(Math.min(index, this.history.length - 1))
+      })
       try {
         localStorage.setItem(HISTORY_KEY, JSON.stringify(this.history))
       } catch {

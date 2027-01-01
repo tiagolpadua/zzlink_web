@@ -15,14 +15,18 @@ async function createLink(page: Page): Promise<void> {
 }
 
 // Measures the final state, not a frame in the middle of an animation
-async function expectNoViolations(page: Page): Promise<void> {
-  await page.mouse.move(0, 0) // the pointer would show hover colours instead
+async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const finite = document
       .getAnimations()
       .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
     await Promise.allSettled(finite.map((animation) => animation.finished))
   })
+}
+
+async function expectNoViolations(page: Page): Promise<void> {
+  await page.mouse.move(0, 0) // the pointer would show hover colours instead
+  await settle(page)
   expect(await lowContrastTexts(page)).toEqual([])
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -177,4 +181,47 @@ test.describe('country list with the keyboard', () => {
     await page.waitForTimeout(100) // a late refocus would steal it
     await expect(phone(page)).toBeFocused()
   })
+})
+
+test('announces that the link is ready', async ({ page }) => {
+  // Screen readers only announce changes in a region that was already on the page
+  const status = page.getByRole('status').filter({ visible: true }).first()
+  await expect(status).toBeAttached()
+  await expect(status).toHaveText('')
+  await createLink(page)
+  await expect(status).toHaveText('Link pronto para +55 (11) 91234-5678')
+})
+
+test('choosing the current country again keeps the number', async ({ page }) => {
+  await phone(page).fill('11912345678')
+  await country(page).click()
+  await option(page, 'Brasil').click()
+  await expect(page.getByRole('listbox')).toBeHidden()
+  await expect(phone(page)).toHaveValue('(11) 91234-5678')
+})
+
+test('deleting from the history keeps the focus nearby', async ({ page }) => {
+  for (const number of ['11912345678', '21912345678']) {
+    await phone(page).fill(number)
+    await generate(page)
+  }
+  await page.getByRole('button', { name: 'Excluir link de +55 (21)' }).press('Enter')
+  const last = page.getByRole('button', { name: 'Excluir link de +55 (11)' })
+  await expect(last).toBeFocused()
+  await last.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Links recentes' })).toBeFocused()
+
+  await generate(page)
+  const clear = page.locator('.zz-history-clear')
+  await expect(clear).toBeVisible()
+  await clear.press('Enter')
+  await expect(page.getByText('Nenhum link ainda')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Links recentes' })).toBeFocused()
+})
+
+test('a history item keeps the contrast under the pointer', async ({ page }) => {
+  await createLink(page)
+  await page.locator('.zz-history-display').hover()
+  await settle(page)
+  expect(await lowContrastTexts(page)).toEqual([])
 })
