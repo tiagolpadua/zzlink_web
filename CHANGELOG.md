@@ -7,11 +7,26 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.0.7] — 2027-01-01
+
+### Corrigido
+
+- CI atualizado para Node 24: o lint falhava no Node 20, incompatível com `eslint-plugin-unicorn` 68.
+- URLs do site na documentação, que agora apontam para `https://zapzaplink.pages.dev`.
+
+### Alterado
+
+- Guia de deploy integrado ao [README](README.md#deploy); `DEPLOY.md` removido.
+- Pré-requisito de Node.js atualizado para ≥ 22.
+- Bump de versão para `1.0.7` em `package.json` e `package-lock.json`.
+
+---
+
 ## [1.0.4] — 2026-06-21
 
 ### Adicionado
 
-- Guia de deploy em [Cloudflare Pages](DEPLOY.md), incluindo fluxo de build e publicação do projeto.
+- Guia de deploy em [Cloudflare Pages](README.md#deploy), incluindo fluxo de build e publicação do projeto.
 - Arquivo [`public/_headers`](public/_headers) para definir estratégia de cache no ambiente estático.
 - Configuração inicial do projeto para Cloudflare Pages em `wrangler.toml`.
 
