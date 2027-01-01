@@ -8,7 +8,7 @@
 
 **Tecnologias:** Cloudflare Pages, Vite e Playwright.
 
-**Design:** `docs/superpowers/specs/2027-01-01-web-analytics-design.md`
+**Design:** `docs/superpowers/specs/archived/2027-01-01-web-analytics-design.md`
 
 ## Restrições globais
 
@@ -31,7 +31,7 @@
 - Modificar: `public/_headers`, `README.md`, `AGENTS.md`, `CHANGELOG.md`
 - Testar: `e2e/security.spec.ts`
 
-- [ ] **Passo 1: Escrever os testes que falham** em `e2e/security.spec.ts`, depois de "serves the published security policy":
+- [x] **Passo 1: Escrever os testes que falham** em `e2e/security.spec.ts`, depois de "serves the published security policy":
 
 ```ts
 test('allows only the Cloudflare analytics domains', async ({ page }) => {
@@ -65,19 +65,19 @@ test('lets the Cloudflare beacon load and report', async ({ page }) => {
 })
 ```
 
-- [ ] **Passo 2: Ver os testes falharem**
+- [x] **Passo 2: Ver os testes falharem**
 
 Rodar: `npm run build && npx playwright test e2e/security.spec.ts`
 Esperado: os dois testes novos falham (lista vazia e script bloqueado); os outros passam.
 
-- [ ] **Passo 3: Alterar `public/_headers`:** acrescentar `https://static.cloudflareinsights.com` a `script-src` e `https://cloudflareinsights.com` a `connect-src`, depois de `'self'`. Não mudar mais nada na linha.
+- [x] **Passo 3: Alterar `public/_headers`:** acrescentar `https://static.cloudflareinsights.com` a `script-src` e `https://cloudflareinsights.com` a `connect-src`, depois de `'self'`. Não mudar mais nada na linha.
 
-- [ ] **Passo 4: Ver os testes passarem**
+- [x] **Passo 4: Ver os testes passarem**
 
 Rodar: `npm run build && npx playwright test e2e/security.spec.ts`
 Esperado: todos passam.
 
-- [ ] **Passo 5: Atualizar os textos**
+- [x] **Passo 5: Atualizar os textos**
 
 `README.md`, seção Stack, o trecho "o site não carrega nada de outros domínios" passa a: "o site não carrega nada de outros domínios, exceto o script de medição que o Cloudflare insere ao publicar".
 
@@ -105,12 +105,12 @@ O script não está no repositório: o Cloudflare o insere ao publicar. Para lig
 ---
 ```
 
-- [ ] **Passo 6: Verificar tudo**
+- [x] **Passo 6: Verificar tudo**
 
 Rodar: `npm run verify`
 Esperado: termina sem erro.
 
-- [ ] **Passo 7: Commit**
+- [x] **Passo 7: Commit**
 
 ```bash
 git add public/_headers e2e/security.spec.ts README.md AGENTS.md CHANGELOG.md
@@ -125,8 +125,8 @@ Depende do dono do site: ligar no painel e pedir a publicação. Não fazer push
 
 - [x] **Passo 1:** o dono liga o Web Analytics no painel (caminho no README) e autoriza o push de `dev`.
 - [x] **Passo 2:** abrir https://dev.zapzaplink.pages.dev e anotar se o script foi inserido. Resultado: foi inserido e carrega, sem cookies, mas o Cloudflare responde 404 ao envio. Com o endereço de produção, o mesmo envio recebe 204. Só a produção é medida.
-- [ ] **Passo 3:** publicar em produção por "Integration with `main`" do `AGENTS.md`, quando o dono pedir.
-- [ ] **Passo 4:** em https://zapzaplink.pages.dev, confirmar no navegador: o script carrega, o envio a `/cdn-cgi/rum` recebe resposta 2xx, o console não mostra bloqueios, `document.cookie` está vazio e o painel registra a visita.
-- [ ] **Passo 5:** se o envio for para o próprio site, e não para `cloudflareinsights.com`, retirar esse domínio de `connect-src`, dos dois testes e do README, e rodar `npm run verify`.
-- [ ] **Passo 6:** se `dev` também for medido, acrescentar ao README que a produção deve ser vista filtrando pelo endereço no painel.
-- [ ] **Passo 7:** mover o plano e o design para `archived/` com `git mv` e fazer commit.
+- [x] **Passo 3:** publicar em produção por "Integration with `main`" do `AGENTS.md`, quando o dono pedir.
+- [x] **Passo 4:** em https://zapzaplink.pages.dev, confirmar no navegador: o script carrega, o envio a `/cdn-cgi/rum` recebe resposta 2xx, o console não mostra bloqueios, `document.cookie` está vazio e o painel registra a visita. Resultado: envios com resposta 204, sem cookies nem bloqueios, e o painel mostra as visitas enviadas nos testes.
+- [x] **Passo 5:** se o envio for para o próprio site, e não para `cloudflareinsights.com`, retirar esse domínio de `connect-src`, dos dois testes e do README, e rodar `npm run verify`. Não se aplica: o envio vai para `cloudflareinsights.com`.
+- [x] **Passo 6:** se `dev` também for medido, acrescentar ao README que a produção deve ser vista filtrando pelo endereço no painel. Não se aplica: `dev` não é medido.
+- [x] **Passo 7:** mover o plano e o design para `archived/` com `git mv` e fazer commit.
