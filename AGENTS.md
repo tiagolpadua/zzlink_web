@@ -78,6 +78,7 @@ Text needs a contrast of at least 4.5:1, every control needs a name, and everyth
 | `src/main.ts` | Entry point: loads the CSS, registers the component and starts Alpine. Keep logic out of it. |
 | `src/style.css` | Single CSS file, used by `main.ts` and `404.html` (Vite processes it). Colors come from `docs/design_handoff_zzlink/README.md`. |
 | `404.html` | Page that Cloudflare shows for unknown addresses. Static, without Alpine. Use only addresses that start with `/`. |
+| `public/manifest.webmanifest` | Makes the site installable in Chrome. There is no service worker, so the app does not open offline. `e2e/install.spec.ts` asks Chrome whether it can be installed. |
 | `public/favicon.svg` | The app icon, also shown in the header and in the sharing image. |
 
 The PNGs in `public/` come from the pages in `docs/brand/`. After changing the icon or the text, render them again:
@@ -85,6 +86,7 @@ The PNGs in `public/` come from the pages in `docs/brand/`. After changing the i
 ```bash
 npx playwright screenshot --viewport-size=1200,630 "file://$PWD/docs/brand/og.html" public/og.png
 npx playwright screenshot --viewport-size=180,180 "file://$PWD/docs/brand/apple-touch-icon.html" public/apple-touch-icon.png
+node docs/brand/render-icons.ts # the icons of the installed app
 ```
 
 ### TypeScript project structure
