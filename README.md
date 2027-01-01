@@ -109,7 +109,8 @@ A leitura dos números fica em `phone.ts` (funções puras, com testes unitário
 O site é hospedado no [Cloudflare Pages](https://developers.cloudflare.com/pages/), no projeto `zapzaplink`, com deploy automático via GitHub:
 
 - **Produção:** todo push na `main` publica em https://zapzaplink.pages.dev
-- **Preview:** cada Pull Request gera uma URL única, `https://<hash>.zapzaplink.pages.dev`
+- **Desenvolvimento:** todo push na `dev` publica em https://dev.zapzaplink.pages.dev, para conferir antes de ir para produção
+- **Preview:** cada um desses deploys também tem uma URL única, `https://<hash>.zapzaplink.pages.dev`
 
 O Cloudflare publica a `main` sem esperar o CI. Por isso, a `main` só muda por um Pull Request vindo de `dev`, aberto quando for hora de publicar, e o merge só deve ser feito com o CI verde. O trabalho do dia a dia é integrado em `dev`, sem Pull Request.
 
