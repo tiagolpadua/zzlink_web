@@ -193,6 +193,16 @@ test('announces that the link is ready', async ({ page }) => {
   await expect(status).toHaveText('Link pronto para +55 (11) 91234-5678')
 })
 
+test('announces the number that was pasted', async ({ page }) => {
+  await page.evaluate(() => {
+    navigator.clipboard.readText = (): Promise<string> => Promise.resolve('+351 912345678')
+  })
+  await page.getByRole('button', { name: 'Colar número' }).click()
+  await expect(page.getByRole('status').filter({ visible: true }).first()).toHaveText(
+    'Número colado: +351 912 345 678',
+  )
+})
+
 test('choosing the current country again keeps the number', async ({ page }) => {
   await phone(page).fill('11912345678')
   await country(page).click()
