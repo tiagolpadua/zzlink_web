@@ -8,7 +8,7 @@
 
 **Tecnologias:** Alpine.js (CSP), Clipboard API, Vitest e Playwright.
 
-**Design:** `docs/superpowers/specs/2027-01-01-foco-e-colar-design.md`
+**Design:** `docs/superpowers/specs/archived/2027-01-01-foco-e-colar-design.md`
 
 ## Restrições globais
 
@@ -270,6 +270,6 @@ test(`the paste button is easy to touch and clear of the example at ${String(wid
 ### Task 3: Conferir em celulares
 
 - [x] **Passo 1:** integrar em `dev` conforme o `AGENTS.md`. O plano e o design ficam onde estão até o passo 4.
-- [ ] **Passo 2:** pedir ao dono autorização para o push de `dev`, que atualiza https://dev.zapzaplink.pages.dev.
-- [ ] **Passo 3:** o dono confere em um iPhone e em um Android: o teclado não abre ao carregar nem depois de colar; o número entra; negar a permissão mostra o aviso.
-- [ ] **Passo 4:** arquivar o plano e o design com `git mv` e fazer o commit: `docs: archive the plan for the paste button`
+- [x] **Passo 2:** pedir ao dono autorização para o push de `dev`, que atualiza https://dev.zapzaplink.pages.dev.
+- [x] **Passo 3:** o dono confere em um iPhone e em um Android: o teclado não abre ao carregar nem depois de colar; o número entra; negar a permissão mostra o aviso.
+- [x] **Passo 4:** arquivar o plano e o design com `git mv` e fazer o commit: `docs: archive the plan for the paste button`
