@@ -22,6 +22,14 @@ test('has an icon and a sharing preview', async ({ page, request }) => {
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
 })
 
+// Google checks it from time to time: without the tag, the owner loses access to Search Console
+test('proves to Google who owns the site', async ({ page }) => {
+  await page.goto('/')
+  expect(await content(page, 'meta[name="google-site-verification"]')).toBe(
+    'jWAiVL0S81Lu_hPAUCDame4Mn_yXu_7rt7vAw-b8Z-M',
+  )
+})
+
 test('unknown addresses answer 404', async ({ request }) => {
   const response = await request.get('/a/b/c')
   expect(response.status()).toBe(404)

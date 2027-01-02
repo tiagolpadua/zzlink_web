@@ -7,6 +7,14 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.6.0] — 2027-01-01
+
+### Adicionado
+
+- Tag que comprova ao Google Search Console quem é o dono do site.
+
+---
+
 ## [1.5.1] — 2027-01-01
 
 ### Corrigido
