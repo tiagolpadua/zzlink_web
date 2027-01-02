@@ -31,10 +31,13 @@ interface ZZLinkState {
   toastType: ToastType
   history: HistoryItem[]
   canPaste: boolean
+  // Whether the number in the field is the pasted one, with no link yet
+  isPasted: boolean
   init(): void
   selectedCountry(): Country
   phonePlaceholder(): string
   formattedPhone(): string
+  status(): string
   onPhoneInput(event: Event): void
   readPhone(text: string): void
   resolvePending(): void
@@ -135,6 +138,7 @@ export function createZzlink(): ZZLinkState {
     toastType: 'success',
     history: [],
     canPaste: false,
+    isPasted: false,
 
     init(this: ZZLinkData): void {
       this.history = loadHistory()
@@ -207,6 +211,13 @@ export function createZzlink(): ZZLinkState {
       return formatNational(this.selectedCountry(), sanitize(this.rawPhone))
     },
 
+    // What screen readers announce
+    status(this: ZZLinkData): string {
+      if (this.result) return `Link pronto para ${this.result.display}`
+      if (!this.isPasted || !this.rawPhone) return ''
+      return `Número colado: +${this.selectedCountry().dial} ${this.formattedPhone()}`
+    },
+
     onPhoneInput(this: ZZLinkData, event: Event): void {
       const input = event.target as HTMLInputElement
       const caret = input.selectionEnd ?? input.value.length
@@ -241,6 +252,7 @@ export function createZzlink(): ZZLinkState {
       const dials = this.countries.map((c) => c.dial)
       const parsed = parsePhoneInput(text, this.selectedCountry().dial, dials)
       this.result = null
+      this.isPasted = false
 
       if (parsed.kind === 'national') {
         this.countryIdx = dials.indexOf(parsed.dial)
@@ -261,23 +273,27 @@ export function createZzlink(): ZZLinkState {
     // Only fills in the number: the user checks it before generating the link
     async pastePhone(this: ZZLinkData): Promise<void> {
       if (isDoublePress()) return
+      // Something may be typed, or pasted by a second press, while the browser asks for permission
+      const isFilled = (): boolean => this.rawPhone !== '' || this.pendingText !== ''
       let text: string
       try {
         text = await navigator.clipboard.readText()
       } catch {
+        if (isFilled()) return
         toastCtrl?.show('Não foi possível colar. Cole direto no campo.', 'error')
         return
       }
 
-      // Something was typed, or pasted by a second press, while the browser asked for permission
-      if (this.rawPhone || this.pendingText) return
+      if (isFilled()) return
 
-      if (!/\d/.test(text.normalize('NFKC'))) {
+      // A text without digits, or with a country code alone, leaves the field empty
+      if (/\d/.test(text.normalize('NFKC'))) this.readPhone(text)
+      if (!isFilled()) {
         toastCtrl?.show('Nenhum número para colar.', 'error')
         return
       }
 
-      this.readPhone(text)
+      this.isPasted = true
       swappedAt = Date.now()
       // The user may have moved on to the message while the browser asked for permission
       const focused = document.activeElement
@@ -355,6 +371,7 @@ export function createZzlink(): ZZLinkState {
       const link = toWaUrl(`${country.dial}${this.rawPhone}`, this.message)
       const display = `+${country.dial} ${this.formattedPhone()}`
       this.result = { link, display }
+      this.isPasted = false
       this.error = ''
       this.copied = false
       return true

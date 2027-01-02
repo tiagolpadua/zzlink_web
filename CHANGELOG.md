@@ -7,6 +7,16 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.5.1] — 2027-01-01
+
+### Corrigido
+
+- Colar só o código do país, como "+55", avisa que não há número.
+- Negar a permissão de colar não mostra erro quando o número já foi digitado.
+- Leitores de tela anunciam o número colado.
+
+---
+
 ## [1.5.0] — 2027-01-01
 
 ### Adicionado

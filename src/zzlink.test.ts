@@ -233,6 +233,44 @@ describe('the paste button', () => {
     })
   })
 
+  it('does not warn about a refusal when the number was typed meanwhile', async () => {
+    page.readText.mockRejectedValue(new Error('denied'))
+    const app = start()
+    const pasting = app.pastePhone()
+    type(app, '11912345678')
+    await pasting
+    expect(app.toast).toBe('')
+  })
+
+  it.each(['+55', '0055', '+351'])('warns when there is only a country code: %s', async (text) => {
+    copied(text)
+    const app = start()
+    await app.pastePhone()
+    expect(app).toMatchObject({ toast: 'Nenhum número para colar.', toastType: 'error' })
+    expect(page.generate.focus).not.toHaveBeenCalled()
+  })
+
+  it('announces the number until something else happens to it', async () => {
+    copied('11912345678')
+    const app = start()
+    expect(app.status()).toBe('')
+    await app.pastePhone()
+    expect(app.status()).toBe('Número colado: +55 (11) 91234-5678')
+
+    app.generate()
+    expect(app.status()).toBe('Link pronto para +55 (11) 91234-5678')
+    app.result = null // what editing the message does
+    expect(app.status()).toBe('')
+  })
+
+  it('does not announce a number that was typed', async () => {
+    copied('11912345678')
+    const app = start()
+    await app.pastePhone()
+    type(app, '1191234567')
+    expect(app.status()).toBe('')
+  })
+
   it('keeps what was typed while the browser was asking', async () => {
     copied('21987654321')
     const app = start()
