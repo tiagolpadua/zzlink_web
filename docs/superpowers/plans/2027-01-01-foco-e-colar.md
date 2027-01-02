@@ -1,6 +1,6 @@
 # Foco inicial e botão de colar — plano de implementação
 
-> **Para agentes:** SUB-SKILL OBRIGATÓRIA: use superpowers:subagent-driven-development ou superpowers:executing-plans para executar este plano tarefa por tarefa. Os passos usam caixas (`- [ ]`) para acompanhamento.
+> **Para agentes:** SUB-SKILL OBRIGATÓRIA: use superpowers:subagent-driven-development ou superpowers:executing-plans para executar este plano tarefa por tarefa. Os passos usam caixas (`- [x]`) para acompanhamento.
 
 **Objetivo:** chegar ao link com menos toques: cursor já no campo no computador e um botão que cola o número.
 
@@ -38,7 +38,7 @@
 **Interfaces:**
 - Produz, em `src/zzlink.test.ts`: `hasMouse: boolean` (padrão `false`) e `activeElement: unknown` (padrão `null`) em `FakePage`. O `window` simulado ganha `matchMedia: () => ({ matches: page.hasMouse })`; o `document`, `body: null` e um getter `activeElement`.
 
-- [ ] **Passo 1: Escrever os testes unitários que falham**, com os campos acima:
+- [x] **Passo 1: Escrever os testes unitários que falham**, com os campos acima:
 
 ```ts
 describe('the focus at the start', () => {
@@ -62,7 +62,7 @@ describe('the focus at the start', () => {
 })
 ```
 
-- [ ] **Passo 2: Escrever os testes de navegador que falham** em `e2e/interface.spec.ts`:
+- [x] **Passo 2: Escrever os testes de navegador que falham** em `e2e/interface.spec.ts`:
 
 ```ts
 test('the phone has the focus at the start', async ({ page }) => {
@@ -81,15 +81,15 @@ test.describe('on a touch screen', () => {
 })
 ```
 
-- [ ] **Passo 3: Ver falhar.** `npx vitest run src/zzlink.test.ts` e `npm run build && npx playwright test e2e/interface.spec.ts`. Esperado: falham só os dois testes que pedem o foco no telefone.
+- [x] **Passo 3: Ver falhar.** `npx vitest run src/zzlink.test.ts` e `npm run build && npx playwright test e2e/interface.spec.ts`. Esperado: falham só os dois testes que pedem o foco no telefone.
 
-- [ ] **Passo 4: Implementar** no fim de `init()`: focar `#phone` com `{ preventScroll: true }` se a consulta de mídia for verdadeira e `document.activeElement` for `document.body` ou `null`.
+- [x] **Passo 4: Implementar** no fim de `init()`: focar `#phone` com `{ preventScroll: true }` se a consulta de mídia for verdadeira e `document.activeElement` for `document.body` ou `null`.
 
-- [ ] **Passo 5: Documentar.** `CHANGELOG.md`, em `## [Não lançado]` / `### Adicionado` (criar acima da 1.4.1): "No computador, o cursor já começa no campo do telefone." `README.md`, em Funcionalidades: "Cursor já no campo do telefone ao abrir no computador".
+- [x] **Passo 5: Documentar.** `CHANGELOG.md`, em `## [Não lançado]` / `### Adicionado` (criar acima da 1.4.1): "No computador, o cursor já começa no campo do telefone." `README.md`, em Funcionalidades: "Cursor já no campo do telefone ao abrir no computador".
 
-- [ ] **Passo 6: Ver passar.** Os comandos do passo 3, sem falhas.
+- [x] **Passo 6: Ver passar.** Os comandos do passo 3, sem falhas.
 
-- [ ] **Passo 7: Commit:** `feat: focus the phone field when the page opens on a computer`
+- [x] **Passo 7: Commit:** `feat: focus the phone field when the page opens on a computer`
 
 ### Task 2: Botão de colar
 
@@ -102,7 +102,7 @@ test.describe('on a touch screen', () => {
 - Produz, em `ZZLinkState`: `canPaste: boolean` (falso até `init()` confirmar que `navigator.clipboard.readText` existe) e `pastePhone(): Promise<void>`. Em `index.html`: `.zz-paste-btn` e `id="generate"` no botão "Gerar link".
 - Produz, em `src/zzlink.test.ts`: `readText: ReturnType<typeof vi.fn>` e `generate: FakeButton` (seletor `#generate`) em `FakePage`. O `navigator` simulado passa a ter `readText`.
 
-- [ ] **Passo 1: Escrever os testes unitários que falham:**
+- [x] **Passo 1: Escrever os testes unitários que falham:**
 
 ```ts
 describe('the paste button', () => {
@@ -197,7 +197,7 @@ describe('the paste button', () => {
 })
 ```
 
-- [ ] **Passo 2: Escrever os testes de navegador que falham.** Em `e2e/phone.spec.ts`:
+- [x] **Passo 2: Escrever os testes de navegador que falham.** Em `e2e/phone.spec.ts`:
 
 ```ts
 test('the paste button fills in the number and gives way to the clear button', async ({
@@ -253,23 +253,23 @@ test(`the paste button is easy to touch and clear of the example at ${String(wid
 })
 ```
 
-- [ ] **Passo 3: Ver falhar.** `npx vitest run src/zzlink.test.ts` e `npm run build && npx playwright test e2e/phone.spec.ts e2e/small-screen.spec.ts`. Esperado: falham só os testes novos.
+- [x] **Passo 3: Ver falhar.** `npx vitest run src/zzlink.test.ts` e `npm run build && npx playwright test e2e/phone.spec.ts e2e/small-screen.spec.ts`. Esperado: falham só os testes novos.
 
-- [ ] **Passo 4: Implementar `pastePhone(): Promise<void>` e `canPaste`** em `src/zzlink.ts`. Ordem depois de ler: se o campo já tem algo (`rawPhone` ou `pendingText`), parar; se o texto, normalizado com NFKC, não tem dígito, avisar; senão `readPhone(text)` e, em `$nextTick`, focar `#generate`.
+- [x] **Passo 4: Implementar `pastePhone(): Promise<void>` e `canPaste`** em `src/zzlink.ts`. Ordem depois de ler: se o campo já tem algo (`rawPhone` ou `pendingText`), parar; se o texto, normalizado com NFKC, não tem dígito, avisar; senão `readPhone(text)` e, em `$nextTick`, focar `#generate`.
 
-- [ ] **Passo 5: Marcação e estilo.** Em `index.html`, `<button type="button" class="zz-paste-btn" aria-label="Colar número" @click="pastePhone()">` antes do botão de limpar, com `x-cloak` e `x-show="canPaste && !rawPhone && !pendingText"`, e um ícone de prancheta de 16px com `aria-hidden="true"` e `stroke="currentColor"`. Em `src/style.css`, mesma posição e tamanho de `.zz-clear-btn` (regras compartilhadas, inclusive em 400px), fundo `#eaf7ef`, cor `#0b6b4a` e um `::before` com `inset: -8px`, que leva a área de toque a 44px.
+- [x] **Passo 5: Marcação e estilo.** Em `index.html`, `<button type="button" class="zz-paste-btn" aria-label="Colar número" @click="pastePhone()">` antes do botão de limpar, com `x-cloak` e `x-show="canPaste && !rawPhone && !pendingText"`, e um ícone de prancheta de 16px com `aria-hidden="true"` e `stroke="currentColor"`. Em `src/style.css`, mesma posição e tamanho de `.zz-clear-btn` (regras compartilhadas, inclusive em 400px), fundo `#eaf7ef`, cor `#0b6b4a` e um `::before` com `inset: -8px`, que leva a área de toque a 44px.
 
-- [ ] **Passo 6: Documentar.** `CHANGELOG.md`, em "Adicionado": "Botão para colar o número, dentro do campo vazio." `README.md`, em Funcionalidades: "Botão para colar o número com um toque".
+- [x] **Passo 6: Documentar.** `CHANGELOG.md`, em "Adicionado": "Botão para colar o número, dentro do campo vazio." `README.md`, em Funcionalidades: "Botão para colar o número com um toque".
 
-- [ ] **Passo 7: Ver passar.** Os comandos do passo 3 e depois `npm run verify`, sem falhas.
+- [x] **Passo 7: Ver passar.** Os comandos do passo 3 e depois `npm run verify`, sem falhas.
 
-- [ ] **Passo 8: Olhar a tela** em 320px, 360px e no computador, com o campo vazio e preenchido: o ícone fica alinhado, e a troca com o X não mexe no layout.
+- [x] **Passo 8: Olhar a tela** em 320px, 360px e no computador, com o campo vazio e preenchido: o ícone fica alinhado, e a troca com o X não mexe no layout.
 
-- [ ] **Passo 9: Commit:** `feat: add a button that pastes the number`
+- [x] **Passo 9: Commit:** `feat: add a button that pastes the number`
 
 ### Task 3: Conferir em celulares
 
-- [ ] **Passo 1:** integrar em `dev` conforme o `AGENTS.md`. O plano e o design ficam onde estão até o passo 4.
+- [x] **Passo 1:** integrar em `dev` conforme o `AGENTS.md`. O plano e o design ficam onde estão até o passo 4.
 - [ ] **Passo 2:** pedir ao dono autorização para o push de `dev`, que atualiza https://dev.zapzaplink.pages.dev.
 - [ ] **Passo 3:** o dono confere em um iPhone e em um Android: o teclado não abre ao carregar nem depois de colar; o número entra; negar a permissão mostra o aviso.
 - [ ] **Passo 4:** arquivar o plano e o design com `git mv` e fazer o commit: `docs: archive the plan for the paste button`
