@@ -30,6 +30,7 @@ interface ZZLinkState {
   toast: string
   toastType: ToastType
   history: HistoryItem[]
+  canPaste: boolean
   init(): void
   selectedCountry(): Country
   phonePlaceholder(): string
@@ -37,6 +38,7 @@ interface ZZLinkState {
   onPhoneInput(event: Event): void
   readPhone(text: string): void
   resolvePending(): void
+  pastePhone(): Promise<void>
   toggleCountry(): void
   selectCountry(idx: number): void
   closeCountries(shouldRefocus: boolean): void
@@ -66,6 +68,8 @@ export interface ZZLinkData extends ZZLinkState {
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const COPY_FEEDBACK_MS = 1600
+// Paste and clear take each other's place: the second press of a double one is ignored
+const DOUBLE_PRESS_MS = 500
 
 const INCOMPLETE_ERROR = 'Número incompleto. Confira o DDD e o número.'
 const PENDING_ERRORS = {
@@ -96,11 +100,21 @@ function showAndFocus(selector: string): void {
   })
 }
 
+// Saves a click on computers. On touch screens the keyboard would cover the page.
+function focusPhoneAtStart(): void {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  const focused = document.activeElement
+  if (focused && focused !== document.body) return
+  document.querySelector<HTMLElement>('#phone')?.focus({ preventScroll: true })
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export function createZzlink(): ZZLinkState {
   let toastCtrl: ReturnType<typeof createToastController> | null = null
   let qrRequest = 0
+  let swappedAt = 0
+  const isDoublePress = (): boolean => Date.now() - swappedAt < DOUBLE_PRESS_MS
 
   return {
     version: __APP_VERSION__,
@@ -120,9 +134,12 @@ export function createZzlink(): ZZLinkState {
     toast: '',
     toastType: 'success',
     history: [],
+    canPaste: false,
 
     init(this: ZZLinkData): void {
       this.history = loadHistory()
+      // Older browsers cannot read the clipboard, and without HTTPS there is none
+      this.canPaste = 'readText' in ((navigator as Partial<Navigator>).clipboard ?? {})
 
       toastCtrl = createToastController(
         ({ message, type }) => {
@@ -173,6 +190,8 @@ export function createZzlink(): ZZLinkState {
         this.closeCountries(true)
         this.showQr = false
       })
+
+      focusPhoneAtStart()
     },
 
     selectedCountry(this: ZZLinkData): Country {
@@ -237,6 +256,36 @@ export function createZzlink(): ZZLinkState {
 
     resolvePending(this: ZZLinkData): void {
       if (this.pendingText) this.readPhone(this.pendingText)
+    },
+
+    // Only fills in the number: the user checks it before generating the link
+    async pastePhone(this: ZZLinkData): Promise<void> {
+      if (isDoublePress()) return
+      let text: string
+      try {
+        text = await navigator.clipboard.readText()
+      } catch {
+        toastCtrl?.show('Não foi possível colar. Cole direto no campo.', 'error')
+        return
+      }
+
+      // Something was typed, or pasted by a second press, while the browser asked for permission
+      if (this.rawPhone || this.pendingText) return
+
+      if (!/\d/.test(text.normalize('NFKC'))) {
+        toastCtrl?.show('Nenhum número para colar.', 'error')
+        return
+      }
+
+      this.readPhone(text)
+      swappedAt = Date.now()
+      // The user may have moved on to the message while the browser asked for permission
+      const focused = document.activeElement
+      if (focused && focused !== document.body && !focused.closest('.zz-phone-wrap')) return
+      // The paste button is gone. The field would open the keyboard of a phone.
+      void this.$nextTick(() => {
+        document.querySelector<HTMLElement>('#generate')?.focus()
+      })
     },
 
     toggleCountry(this: ZZLinkData): void {
@@ -332,6 +381,8 @@ export function createZzlink(): ZZLinkState {
     },
 
     clearInput(this: ZZLinkData): void {
+      if (isDoublePress()) return
+      swappedAt = Date.now()
       this.rawPhone = ''
       this.pendingText = ''
       this.result = null

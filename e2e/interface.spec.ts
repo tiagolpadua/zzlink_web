@@ -9,6 +9,21 @@ async function generate(page: Page): Promise<void> {
   await expect(page.locator('.zz-result')).toBeVisible()
 }
 
+test('the phone has the focus at the start', async ({ page }) => {
+  await page.goto('/')
+  await expect(phone(page)).toBeFocused()
+})
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test('nothing has the focus at the start', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.zz-version')).toHaveText(/^v\d/) // Alpine has started
+    await expect(phone(page)).not.toBeFocused()
+  })
+})
+
 test('editing the message discards the old link', async ({ page }) => {
   await generate(page)
   await page.getByRole('button', { name: 'Adicionar mensagem' }).click()
@@ -18,6 +33,14 @@ test('editing the message discards the old link', async ({ page }) => {
   await expect(page.locator('.zz-result-link')).toHaveText('https://wa.me/5511912345678?text=Oi')
   await page.getByRole('button', { name: 'Remover mensagem' }).click()
   await expect(page.locator('.zz-result')).toBeHidden()
+})
+
+test('password managers are asked to leave the phone field alone', async ({ page }) => {
+  await page.goto('/')
+  await expect(phone(page)).toHaveAttribute('data-lpignore', 'true') // LastPass
+  await expect(phone(page)).toHaveAttribute('data-1p-ignore') // 1Password
+  await expect(phone(page)).toHaveAttribute('data-bwignore', 'true') // Bitwarden
+  await expect(phone(page)).toHaveAttribute('autocomplete', 'tel')
 })
 
 test('Escape keeps the focus when nothing is open', async ({ page }) => {
@@ -82,6 +105,7 @@ test.describe('before Alpine starts', () => {
     for (const selector of [
       '.zz-modal-overlay',
       '.zz-dropdown',
+      '.zz-paste-btn',
       '.zz-clear-btn',
       '.zz-error',
       '.zz-textarea',

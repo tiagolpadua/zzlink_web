@@ -7,6 +7,19 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.5.0] — 2027-01-01
+
+### Adicionado
+
+- No computador, o cursor já começa no campo do telefone.
+- Botão para colar o número, dentro do campo vazio.
+
+### Corrigido
+
+- O campo de telefone pede aos gerenciadores de senhas (LastPass, 1Password e Bitwarden) que não mostrem o ícone deles ali.
+
+---
+
 ## [1.4.1] — 2027-01-01
 
 ### Alterado

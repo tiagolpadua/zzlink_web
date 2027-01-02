@@ -34,8 +34,12 @@ interface FakePage {
   historyTitle: FakeButton
   result: FakeTarget
   phone: FakeTarget
+  generate: FakeButton
   writeText: ReturnType<typeof vi.fn>
+  readText: ReturnType<typeof vi.fn>
   open: ReturnType<typeof vi.fn>
+  hasMouse: boolean
+  activeElement: unknown
 }
 
 const newPage = (): FakePage => ({
@@ -48,8 +52,12 @@ const newPage = (): FakePage => ({
   historyTitle: button(),
   result: target(),
   phone: target(),
+  generate: button(),
   writeText: vi.fn(() => Promise.resolve()),
+  readText: vi.fn(() => Promise.resolve('')),
   open: vi.fn(),
+  hasMouse: false,
+  activeElement: null,
 })
 const page = newPage()
 
@@ -99,6 +107,10 @@ const withLink = (): ZZLinkData => {
   return app
 }
 
+const copied = (text: string): void => {
+  page.readText.mockResolvedValue(text)
+}
+
 const settle = (): Promise<unknown> => vi.advanceTimersByTimeAsync(0)
 
 beforeEach(() => {
@@ -110,12 +122,17 @@ beforeEach(() => {
     setItem: (key: string, value: string) => page.store.set(key, value),
   })
   vi.stubGlobal('document', {
+    body: null,
+    get activeElement() {
+      return page.activeElement
+    },
     querySelector: (selector: string) =>
       ({
         '#country-trigger': page.trigger,
         '#history-title': page.historyTitle,
         '#result': page.result,
         '#phone': page.phone,
+        '#generate': page.generate,
       })[selector],
     querySelectorAll: (selector: string) =>
       selector === '.zz-dropdown-item' ? page.options : page.removeButtons,
@@ -123,13 +140,125 @@ beforeEach(() => {
       page.pressKey = listener
     },
   })
-  vi.stubGlobal('navigator', { clipboard: { writeText: page.writeText } })
-  vi.stubGlobal('window', { open: page.open })
+  vi.stubGlobal('navigator', {
+    clipboard: { writeText: page.writeText, readText: page.readText },
+  })
+  vi.stubGlobal('window', {
+    open: page.open,
+    matchMedia: () => ({ matches: page.hasMouse }),
+  })
 })
 
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+})
+
+describe('the focus at the start', () => {
+  it('goes to the phone when there is a mouse', () => {
+    page.hasMouse = true
+    start()
+    expect(page.phone.focus).toHaveBeenCalledWith({ preventScroll: true })
+  })
+
+  it('stays away on touch screens, where the keyboard would cover the page', () => {
+    start()
+    expect(page.phone.focus).not.toHaveBeenCalled()
+  })
+
+  it('stays where the user has already put it', () => {
+    page.hasMouse = true
+    page.activeElement = page.trigger
+    start()
+    expect(page.phone.focus).not.toHaveBeenCalled()
+  })
+})
+
+describe('the paste button', () => {
+  it('fills in the number and leaves the link to the user', async () => {
+    copied('(11) 91234-5678')
+    const app = start()
+    app.message = 'Oi'
+    await app.pastePhone()
+    expect(app).toMatchObject({ rawPhone: '11912345678', message: 'Oi', result: null, history: [] })
+    expect(page.generate.focus).toHaveBeenCalledOnce()
+    expect(page.phone.focus).not.toHaveBeenCalled()
+  })
+
+  it('switches country when the number brings its code', async () => {
+    copied('+351 912345678')
+    const app = start()
+    await app.pastePhone()
+    expect(app.selectedCountry().code).toBe('PT')
+    expect(app.rawPhone).toBe('912345678')
+  })
+
+  it('reads full-width digits', async () => {
+    copied('１１９１２３４５６７８')
+    const app = start()
+    await app.pastePhone()
+    expect(app.rawPhone).toBe('11912345678')
+  })
+
+  it('keeps and explains a number it cannot use', async () => {
+    copied('+999 123')
+    const app = start()
+    await app.pastePhone()
+    expect(app).toMatchObject({
+      pendingText: '+999 123',
+      error: 'Código de país não disponível.',
+    })
+  })
+
+  it.each(['', 'Oi, tudo bem?'])('warns when there is no number in "%s"', async (text) => {
+    copied(text)
+    const app = start()
+    await app.pastePhone()
+    expect(app).toMatchObject({
+      rawPhone: '',
+      pendingText: '',
+      toast: 'Nenhum número para colar.',
+      toastType: 'error',
+    })
+    expect(page.generate.focus).not.toHaveBeenCalled()
+  })
+
+  it('warns when the browser refuses', async () => {
+    page.readText.mockRejectedValue(new Error('denied'))
+    const app = start()
+    await app.pastePhone()
+    expect(app).toMatchObject({
+      toast: 'Não foi possível colar. Cole direto no campo.',
+      toastType: 'error',
+    })
+  })
+
+  it('keeps what was typed while the browser was asking', async () => {
+    copied('21987654321')
+    const app = start()
+    const pasting = app.pastePhone()
+    type(app, '11')
+    await pasting
+    expect(app.rawPhone).toBe('11')
+    expect(page.generate.focus).not.toHaveBeenCalled()
+  })
+
+  it('pastes once when pressed twice', async () => {
+    copied('11912345678')
+    const app = start()
+    await Promise.all([app.pastePhone(), app.pastePhone()])
+    expect(app.rawPhone).toBe('11912345678')
+    expect(page.generate.focus).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    ['cannot read', { clipboard: { writeText: vi.fn() } }],
+    ['is missing', {}],
+  ])('is not offered when the clipboard %s', (_, navigator) => {
+    expect(start().canPaste).toBe(true)
+    vi.stubGlobal('navigator', navigator)
+    expect(start().canPaste).toBe(false)
+  })
 })
 
 describe('typing a number', () => {
