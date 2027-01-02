@@ -7,6 +7,14 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.7.0] — 2027-01-01
+
+### Adicionado
+
+- Sitemap, indicado no `robots.txt`, para os buscadores encontrarem o site.
+
+---
+
 ## [1.6.0] — 2027-01-01
 
 ### Adicionado

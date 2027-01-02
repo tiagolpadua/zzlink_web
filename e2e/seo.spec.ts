@@ -30,6 +30,25 @@ test('proves to Google who owns the site', async ({ page }) => {
   )
 })
 
+test('leads search engines to the sitemap', async ({ page, request }) => {
+  const robots = await request.get('/robots.txt')
+  expect(await robots.text()).toContain(`Sitemap: ${SITE}sitemap.xml`)
+
+  const sitemap = await request.get('/sitemap.xml')
+  expect(sitemap.headers()['content-type']).toContain('xml')
+  await page.goto('/')
+  const addresses = await page.evaluate(
+    (xml) => {
+      const parsed = new DOMParser().parseFromString(xml, 'application/xml')
+      return [...parsed.documentElement.querySelectorAll(':scope > url > loc')].map(
+        (loc) => loc.textContent,
+      )
+    },
+    await sitemap.text(),
+  )
+  expect(addresses).toEqual([SITE])
+})
+
 test('unknown addresses answer 404', async ({ request }) => {
   const response = await request.get('/a/b/c')
   expect(response.status()).toBe(404)
