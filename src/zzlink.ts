@@ -68,6 +68,8 @@ export interface ZZLinkData extends ZZLinkState {
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const COPY_FEEDBACK_MS = 1600
+// Paste and clear take each other's place: the second press of a double one is ignored
+const DOUBLE_PRESS_MS = 500
 
 const INCOMPLETE_ERROR = 'Número incompleto. Confira o DDD e o número.'
 const PENDING_ERRORS = {
@@ -111,6 +113,8 @@ function focusPhoneAtStart(): void {
 export function createZzlink(): ZZLinkState {
   let toastCtrl: ReturnType<typeof createToastController> | null = null
   let qrRequest = 0
+  let swappedAt = 0
+  const isDoublePress = (): boolean => Date.now() - swappedAt < DOUBLE_PRESS_MS
 
   return {
     version: __APP_VERSION__,
@@ -256,6 +260,7 @@ export function createZzlink(): ZZLinkState {
 
     // Only fills in the number: the user checks it before generating the link
     async pastePhone(this: ZZLinkData): Promise<void> {
+      if (isDoublePress()) return
       let text: string
       try {
         text = await navigator.clipboard.readText()
@@ -273,6 +278,10 @@ export function createZzlink(): ZZLinkState {
       }
 
       this.readPhone(text)
+      swappedAt = Date.now()
+      // The user may have moved on to the message while the browser asked for permission
+      const focused = document.activeElement
+      if (focused && focused !== document.body && !focused.closest('.zz-phone-wrap')) return
       // The paste button is gone. The field would open the keyboard of a phone.
       void this.$nextTick(() => {
         document.querySelector<HTMLElement>('#generate')?.focus()
@@ -372,6 +381,8 @@ export function createZzlink(): ZZLinkState {
     },
 
     clearInput(this: ZZLinkData): void {
+      if (isDoublePress()) return
+      swappedAt = Date.now()
       this.rawPhone = ''
       this.pendingText = ''
       this.result = null
